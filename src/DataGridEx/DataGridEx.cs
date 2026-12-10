@@ -61,7 +61,14 @@ public class DataGridEx : DataGrid
 
     private void OnLoadingRow(object? sender, DataGridRowEventArgs e)
     {
-        if (ShowRowNumbers) e.Row.Header = (e.Row.GetIndex() + 1).ToString();
+        if (ShowRowNumbers)
+            e.Row.Header = new TextBlock
+            {
+                Text = (e.Row.GetIndex() + 1).ToString(),
+                Margin = new Thickness(6, 0, 6, 0),
+                HorizontalAlignment = HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+            };
     }
 
     /// <summary>Свободный шаблон футера (на всю ширину), DataContext = грид.</summary>
