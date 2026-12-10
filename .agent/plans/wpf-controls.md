@@ -35,6 +35,8 @@
   футере через CompositeCollection (FooterCells+AutoSummaryCells), пересчёт по отфильтрованным строкам;
   SummaryLogic + тесты. Свободный FooterTemplate (DataContext=грид, без цикла в логическом дереве).
   Левый угол футера = RowHeaderWidth. Идеи из ExtendedDataGrid (зеркальный грид для итогов) noted.
-- Группировка (done): G1 панель+чипы+GroupDescriptions+GroupStyle; G2 drag заголовка на панель
-  (уровни) и обратно на заголовки (reorder). Многоуровневая вложенность с +/- раскрытием.
-- Релиз 0.3.0 (done): тег datagridex/v0.3.0, publish success. Номера строк выровнены вправо.
+- Группировка (done): G1 панель+чипы+GroupDescriptions; G2 drag; фикс схлопывания — штатный GroupItem
+  не имеет переключателя, задан ContainerStyle с Expander (+/-); плашки лесенкой (IndexToIndentConverter);
+  промежуточные итоги по столбцам в строке группы (ShowGroupSubtotals + DataGridSummary.Operand,
+  GroupSubtotalsText сам находит грид на Loaded). Операция per-column: Sum/Count/Average/Min/Max.
+- Релизы: 0.3.0 (группировка база), 0.4.0 (схлопывание+лесенка+итоги). publish success.
