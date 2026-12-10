@@ -57,6 +57,7 @@ public sealed class ColumnFilterState : INotifyPropertyChanged
         ClearAllCommand = new RelayCommand(_ => SetAll(false));
         ClearFilterCommand = new RelayCommand(_ => ClearFilter());
         SetAllCommand = new RelayCommand(p => SetAll(p is bool b ? b : true));
+        ToggleAllCommand = new RelayCommand(_ => SetAll(IsAllSelected != true));
     }
 
     /// <summary>Строка поиска (String/Simple/Number).</summary>
@@ -116,6 +117,8 @@ public sealed class ColumnFilterState : INotifyPropertyChanged
     public ICommand ClearFilterCommand { get; }
     /// <summary>Выбрать все (true) / очистить все (false) — для tri-state галочки.</summary>
     public ICommand SetAllCommand { get; }
+    /// <summary>Клик галочки «Выбрать все»: если все выбраны — очистить, иначе — выбрать все.</summary>
+    public ICommand ToggleAllCommand { get; }
 
     private void SetAll(bool check)
     {

@@ -75,8 +75,7 @@
                                     <CheckBox Content="Выбрать все" IsThreeState="True" Margin="0,0,0,2"
                                               Style="{Binding FilterCheckBoxStyle, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
                                               IsChecked="{Binding IsAllSelected, Mode=OneWay}"
-                                              Command="{Binding SetAllCommand}"
-                                              CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"/>
+                                              Command="{Binding ToggleAllCommand}"/>
                                     <ListBox ItemsSource="{Binding Values}" MaxHeight="200" Margin="0,0,0,4"
                                              Style="{Binding FilterListBoxStyle, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
                                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
