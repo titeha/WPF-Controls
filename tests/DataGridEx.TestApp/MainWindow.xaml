@@ -33,6 +33,7 @@
                 <dgx:DataGridEx x:Name="MainGrid"
                                 ItemsSource="{Binding Rows}"
                                 ShowRowNumbers="True"
+                                ShowGroupPanel="True"
                                 AutoGenerateColumns="False"
                                 FrozenColumnCount="1"
                                 CanUserAddRows="False"

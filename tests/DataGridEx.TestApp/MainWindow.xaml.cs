@@ -13,6 +13,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         DataContext = _viewModel;
+        Loaded += (_, _) => MainGrid.GroupBy(MainGrid.Columns[2]); // Категория
     }
 
     private void RowCountBox_SelectionChanged(object sender, SelectionChangedEventArgs e)

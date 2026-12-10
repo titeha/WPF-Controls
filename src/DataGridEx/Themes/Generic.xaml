@@ -10,6 +10,8 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
                     xmlns:local="clr-namespace:DataGridEx">
 
+    <BooleanToVisibilityConverter x:Key="Bool2Vis"/>
+
     <!-- Заголовок колонки с кнопкой-фильтром (дропдаун как у ComboBox) и simple-строкой. -->
     <Style x:Key="DataGridExColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}"
            BasedOn="{StaticResource {x:Type DataGridColumnHeader}}">
@@ -163,6 +165,43 @@
                             BorderThickness="{TemplateBinding BorderThickness}"
                             SnapsToDevicePixels="True"
                             Padding="{TemplateBinding Padding}">
+                        <DockPanel>
+                            <!--Панель группировки над заголовком-->
+                            <Border DockPanel.Dock="Top" Padding="4,2"
+                                    Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
+                                    Visibility="{Binding ShowGroupPanel, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}, Converter={StaticResource Bool2Vis}}">
+                                <Grid>
+                                    <TextBlock Text="Перетащите заголовок колонки сюда для группировки" Foreground="Gray" VerticalAlignment="Center">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding GroupByColumns.Count, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}" Value="0">
+                                                        <Setter Property="Visibility" Value="Visible"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <ItemsControl ItemsSource="{Binding GroupByColumns, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Margin="0,0,4,0" Padding="4,2">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding Header}" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                        <Button Content="×" Margin="6,0,0,0" Padding="2,0" VerticalAlignment="Center"
+                                                                Command="{Binding UngroupCommand, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
+                                                                CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
                         <ScrollViewer Focusable="false" Name="DG_ScrollViewer">
                             <ScrollViewer.Template>
                                 <ControlTemplate TargetType="{x:Type ScrollViewer}">
@@ -243,6 +282,7 @@
                             </ScrollViewer.Template>
                             <ItemsPresenter SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}" />
                         </ScrollViewer>
+                        </DockPanel>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>

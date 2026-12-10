@@ -37,6 +37,8 @@ public class DataGridEx : DataGrid
         Loaded += (_, _) => { SyncFilterHeaders(); RefreshFilterValues(); RefreshSummaries(); };
         LoadingRow += OnLoadingRow;
         ((System.Collections.Specialized.INotifyCollectionChanged)Items).CollectionChanged += (_, _) => Dispatcher.BeginInvoke(RefreshSummaries);
+        SetValue(GroupByColumnsPropertyKey, new ObservableCollection<DataGridColumn>());
+        GroupByColumns.CollectionChanged += (_, _) => Dispatcher.BeginInvoke(ApplyFilterView);
     }
 
     #region Row numbers / summaries / footer template
@@ -226,9 +228,11 @@ public class DataGridEx : DataGrid
                 active.Add((column, GetPath(column), state));
         }
 
-        if (active.Count == 0)
+        var groupPaths = GroupByColumns.Select(GetPath).Where(p => !string.IsNullOrEmpty(p)).ToList();
+
+        if (active.Count == 0 && groupPaths.Count == 0)
         {
-            if (_view != null) { _view = null; ItemsSource = _originalSource; }
+            if (_view != null) { _view = null; GroupStyle.Clear(); ItemsSource = _originalSource; }
             RefreshSummaries();
             return;
         }
@@ -236,9 +240,31 @@ public class DataGridEx : DataGrid
         if (_originalSource == null) return;
         var list = _originalSource as System.Collections.IList ?? _originalSource.Cast<object>().ToList();
         _view = new System.Windows.Data.ListCollectionView(list);
-        _view.Filter = row => PassesAll(row, active);
+        _view.Filter = active.Count > 0 ? row => PassesAll(row, active) : null;
+        _view.GroupDescriptions.Clear();
+        foreach (var p in groupPaths)
+            _view.GroupDescriptions.Add(new System.Windows.Data.PropertyGroupDescription(p));
+        if (groupPaths.Count > 0) { if (GroupStyle.Count == 0) GroupStyle.Add(BuildGroupStyle()); }
+        else GroupStyle.Clear();
         ItemsSource = _view;
         RefreshSummaries();
+    }
+
+    private static System.Windows.Controls.GroupStyle BuildGroupStyle()
+    {
+        var sp = new FrameworkElementFactory(typeof(StackPanel));
+        sp.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
+        var name = new FrameworkElementFactory(typeof(TextBlock));
+        name.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("Name"));
+        name.SetValue(TextBlock.FontWeightProperty, FontWeights.Bold);
+        name.SetValue(TextBlock.MarginProperty, new Thickness(4, 2, 4, 2));
+        var count = new FrameworkElementFactory(typeof(TextBlock));
+        count.SetBinding(TextBlock.TextProperty, new System.Windows.Data.Binding("ItemCount") { StringFormat = "({0})" });
+        count.SetValue(TextBlock.MarginProperty, new Thickness(0, 2, 4, 2));
+        count.SetValue(TextBlock.ForegroundProperty, System.Windows.Media.Brushes.Gray);
+        sp.AppendChild(name);
+        sp.AppendChild(count);
+        return new System.Windows.Controls.GroupStyle { HeaderTemplate = new DataTemplate { VisualTree = sp } };
     }
 
     private bool PassesAll(object row, List<(DataGridColumn Column, string? Path, ColumnFilterState State)> active)
@@ -266,6 +292,49 @@ public class DataGridEx : DataGrid
                 return false;
         }
         return true;
+    }
+
+    #endregion
+
+    #region Grouping
+
+    /// <summary>Показывать панель группировки над заголовком.</summary>
+    public static readonly DependencyProperty ShowGroupPanelProperty =
+        DependencyProperty.Register(nameof(ShowGroupPanel), typeof(bool), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(false));
+    public bool ShowGroupPanel
+    {
+        get => (bool)GetValue(ShowGroupPanelProperty);
+        set => SetValue(ShowGroupPanelProperty, value);
+    }
+
+    private static readonly DependencyPropertyKey GroupByColumnsPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(GroupByColumns), typeof(ObservableCollection<DataGridColumn>), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(null));
+    public static readonly DependencyProperty GroupByColumnsProperty = GroupByColumnsPropertyKey.DependencyProperty;
+    /// <summary>Колонки-уровни группировки (по порядку). Перетаскивание/чипы управляют коллекцией.</summary>
+    public ObservableCollection<DataGridColumn> GroupByColumns => (ObservableCollection<DataGridColumn>)GetValue(GroupByColumnsProperty);
+
+    /// <summary>Добавить уровень группировки по колонке.</summary>
+    public void GroupBy(DataGridColumn column)
+    {
+        if (!GroupByColumns.Contains(column)) GroupByColumns.Add(column);
+    }
+
+    /// <summary>Убрать уровень группировки.</summary>
+    public void Ungroup(DataGridColumn column) => GroupByColumns.Remove(column);
+
+    /// <summary>Команда удаления чипа группировки (параметр — колонка).</summary>
+    public System.Windows.Input.ICommand UngroupCommand => _ungroupCommand ??= new RelayCommand(p => { if (p is DataGridColumn c) Ungroup(c); });
+    private System.Windows.Input.ICommand? _ungroupCommand;
+
+    private sealed class RelayCommand : System.Windows.Input.ICommand
+    {
+        private readonly Action<object?> _execute;
+        public RelayCommand(Action<object?> execute) => _execute = execute;
+        public event EventHandler? CanExecuteChanged { add { } remove { } }
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => _execute(parameter);
     }
 
     #endregion
