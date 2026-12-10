@@ -167,7 +167,7 @@
                             Padding="{TemplateBinding Padding}">
                         <DockPanel>
                             <!--Панель группировки над заголовком-->
-                            <Border DockPanel.Dock="Top" Padding="4,2"
+                            <Border DockPanel.Dock="Top" Padding="4,2" x:Name="PART_GroupPanel" AllowDrop="True"
                                     Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"
                                     Visibility="{Binding ShowGroupPanel, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}, Converter={StaticResource Bool2Vis}}">
                                 <Grid>

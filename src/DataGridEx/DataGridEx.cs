@@ -339,6 +339,80 @@ public class DataGridEx : DataGrid
 
     #endregion
 
+    #region Grouping drag-drop
+
+    private const string ColumnDataFormat = "TiSoft.DataGridColumn";
+    private DataGridColumn? _dragColumn;
+    private Point _dragStart;
+
+    private static DataGridColumn? HeaderColumnFrom(DependencyObject? src)
+    {
+        while (src != null)
+        {
+            if (src is DataGridColumnHeader h) return h.Column;
+            src = System.Windows.Media.VisualTreeHelper.GetParent(src);
+        }
+        return null;
+    }
+
+    protected override void OnPreviewMouseLeftButtonDown(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonDown(e);
+        _dragColumn = HeaderColumnFrom(e.OriginalSource as DependencyObject);
+        _dragStart = e.GetPosition(this);
+    }
+
+    protected override void OnPreviewMouseLeftButtonUp(System.Windows.Input.MouseButtonEventArgs e)
+    {
+        base.OnPreviewMouseLeftButtonUp(e);
+        _dragColumn = null;
+    }
+
+    protected override void OnPreviewMouseMove(System.Windows.Input.MouseEventArgs e)
+    {
+        base.OnPreviewMouseMove(e);
+        if (ShowGroupPanel && _dragColumn != null && e.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+        {
+            var pos = e.GetPosition(this);
+            if ((pos - _dragStart).Length > SystemParameters.MinimumHorizontalDragDistance)
+            {
+                var col = _dragColumn;
+                _dragColumn = null;
+                DragDrop.DoDragDrop(this, new DataObject(ColumnDataFormat, col), DragDropEffects.Move);
+                e.Handled = true;
+            }
+        }
+    }
+
+    private static void ColumnDragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(ColumnDataFormat) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void GroupPanelDragOver(object sender, DragEventArgs e) => ColumnDragOver(sender, e);
+
+    private void GroupPanelDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(ColumnDataFormat) is DataGridColumn col) GroupBy(col);
+        e.Handled = true;
+    }
+
+    private void HeadersDragOver(object sender, DragEventArgs e) => ColumnDragOver(sender, e);
+
+    private void HeadersDrop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(ColumnDataFormat) is DataGridColumn col &&
+            HeaderColumnFrom(e.OriginalSource as DependencyObject) is DataGridColumn target &&
+            !ReferenceEquals(col, target))
+        {
+            col.DisplayIndex = target.DisplayIndex;
+        }
+        e.Handled = true;
+    }
+
+    #endregion
+
     #region Filter header sync
 
     private DataGridColumnHeadersPresenter? _headersPresenter;
@@ -347,6 +421,11 @@ public class DataGridEx : DataGrid
     {
         base.OnApplyTemplate();
         SyncFilterHeaders();
+        if (GetTemplateChild("PART_GroupPanel") is UIElement panel)
+        {
+            panel.DragOver += GroupPanelDragOver;
+            panel.Drop += GroupPanelDrop;
+        }
     }
 
     private void OnHeaderGeneratorStatusChanged(object? sender, EventArgs e)
@@ -364,7 +443,12 @@ public class DataGridEx : DataGrid
         {
             _headersPresenter = FindDescendant<DataGridColumnHeadersPresenter>(this);
             if (_headersPresenter != null)
+            {
                 _headersPresenter.ItemContainerGenerator.StatusChanged += OnHeaderGeneratorStatusChanged;
+                _headersPresenter.AllowDrop = true;
+                _headersPresenter.DragOver += HeadersDragOver;
+                _headersPresenter.Drop += HeadersDrop;
+            }
         }
         if (_headersPresenter == null) return;
         SyncHeadersUnder(_headersPresenter);
