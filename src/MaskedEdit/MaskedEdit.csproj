@@ -1,0 +1,44 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>MaskedEdit</RootNamespace>
+    <AssemblyName>MaskedEdit</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet-пакет: Ti-Soft.MaskedEdit -->
+  <PropertyGroup>
+    <PackageId>Ti-Soft.MaskedEdit</PackageId>
+    <MinVerTagPrefix>maskededit/v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <Authors>Artemy Sobolev</Authors>
+    <Company>Ti-Soft</Company>
+    <Product>MaskedEdit</Product>
+    <Description>Маскированный ввод для WPF (аналог WinForms MaskedTextBox): маска в стиле WinForms, контроль ввода/курсора/вставки, Value и IsMaskComplete. Без платных зависимостей.</Description>
+    <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>wpf;masked; textbox; mask; input; ti-soft</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="MaskedEdit.Tests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

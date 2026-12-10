@@ -1,0 +1,7 @@
+<!-- Все артефакты сборки (bin + obj) складываем в artifacts/ на уровне решения. -->
+<Project>
+  <PropertyGroup>
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath>$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

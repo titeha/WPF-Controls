@@ -1,0 +1,51 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>DataGridEx</RootNamespace>
+    <AssemblyName>DataGridEx</AssemblyName>
+    <!-- XML-документация для IntelliSense у потребителя (описания свойств в форме/IDE). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet-пакет: Ti-Soft.DataGridEx -->
+  <PropertyGroup>
+    <PackageId>Ti-Soft.DataGridEx</PackageId>
+    <!-- Версия из git-тега MinVer (тег v0.1.0 → пакет 0.1.0; между тегами — pre-release). -->
+    <MinVerTagPrefix>datagridex/v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <Authors>Artemy Sobolev</Authors>
+    <Company>Ti-Soft</Company>
+    <Product>DataGridEx</Product>
+    <Description>WPF DataGrid с исправлениями и расширениями. Первая фича — футер: зафиксированная нижняя лента, синхронная с колонками по горизонтали, с объединением столбцов и стилизацией. Основано на исходниках dotnet/wpf (MIT, .NET Foundation).</Description>
+    <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>wpf;datagrid;footer;controls;ti-soft</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/titeha/WPF-Controls</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/titeha/WPF-Controls</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DataGridEx.Tests" />
+  </ItemGroup>
+
+  <!-- MinVer — только на этапе сборки: в зависимости пакета НЕ попадает. -->
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

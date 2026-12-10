@@ -1,0 +1,349 @@
+// DataGridEx — WPF DataGrid с исправлениями и расширениями.
+// Основано на исходниках dotnet/wpf (MIT, .NET Foundation).
+
+using System.Collections.ObjectModel;
+using System.Collections.Specialized;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Media;
+
+namespace DataGridEx;
+
+/// <summary>
+/// Расширенный <see cref="DataGrid"/>. Первая фича — футер (<see cref="FooterCells"/>):
+/// зафиксированная нижняя лента, синхронная с колонками по горизонтали,
+/// с объединением столбцов и стилизацией.
+/// </summary>
+public class DataGridEx : DataGrid
+{
+    static DataGridEx()
+    {
+        DefaultStyleKeyProperty.OverrideMetadata(
+            typeof(DataGridEx),
+            new FrameworkPropertyMetadata(typeof(DataGridEx)));
+    }
+
+    public DataGridEx()
+    {
+        SetValue(FooterCellsPropertyKey, new ObservableCollection<DataGridFooterCell>());
+        Columns.CollectionChanged += (_, _) => Dispatcher.BeginInvoke(SyncFilterHeaders);
+        Loaded += (_, _) => { SyncFilterHeaders(); RefreshFilterValues(); };
+    }
+
+    #region Filter values auto-fill
+
+    protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+    {
+        base.OnPropertyChanged(e);
+        if (e.Property == ItemsSourceProperty && !ReferenceEquals(e.NewValue, _view))
+        {
+            _originalSource = e.NewValue as System.Collections.IEnumerable;
+            Dispatcher.BeginInvoke(new Action(() => { RefreshFilterValues(); ApplyFilterView(); }));
+        }
+    }
+
+    /// <summary>
+    /// Автозаполнение списка значений фильтра из ItemsSource по binding-пути колонки
+    /// (distinct + сортировка). Только UI: строки не фильтруются.
+    /// </summary>
+    private void RefreshFilterValues()
+    {
+        if ((_originalSource ?? ItemsSource) is not System.Collections.IEnumerable items) return;
+        foreach (var column in Columns)
+        {
+            var kind = DataGridFilter.GetKind(column);
+            if (kind == FilterKind.None || kind == FilterKind.Simple) continue;
+            if (column is not DataGridBoundColumn bc ||
+                bc.Binding is not System.Windows.Data.Binding b ||
+                string.IsNullOrEmpty(b.Path?.Path)) continue;
+
+            var seen = new List<object>();
+            foreach (var item in items)
+            {
+                var v = ReadPath(item, b.Path.Path);
+                if (v != null && !seen.Contains(v)) seen.Add(v);
+            }
+            seen.Sort((a, b2) => Comparer<object>.Default.Compare(a, b2));
+
+            var state = DataGridFilter.GetState(column);
+            SubscribeState(state);
+            state.Values.Clear();
+            foreach (var v in seen)
+                state.Values.Add(new FilterValueItem(v, v is DateTime dt ? dt.ToShortDateString() : v.ToString()));
+        }
+    }
+
+    private static object? ReadPath(object? item, string path)
+    {
+        var cur = item;
+        foreach (var seg in path.Split('.'))
+        {
+            if (cur == null) return null;
+            cur = cur.GetType().GetProperty(seg)?.GetValue(cur);
+        }
+        return cur;
+    }
+
+    #endregion
+
+    #region Filter element styles
+
+    /// <summary>Стиль полей ввода фильтра (popup и simple). null = implicit-стиль приложения (напр. MahApps).</summary>
+    public static readonly DependencyProperty FilterTextBoxStyleProperty =
+        DependencyProperty.Register(nameof(FilterTextBoxStyle), typeof(Style), typeof(DataGridEx), new FrameworkPropertyMetadata(null));
+    public Style? FilterTextBoxStyle { get => (Style?)GetValue(FilterTextBoxStyleProperty); set => SetValue(FilterTextBoxStyleProperty, value); }
+
+    /// <summary>Стиль галочек фильтра. null = implicit-стиль приложения.</summary>
+    public static readonly DependencyProperty FilterCheckBoxStyleProperty =
+        DependencyProperty.Register(nameof(FilterCheckBoxStyle), typeof(Style), typeof(DataGridEx), new FrameworkPropertyMetadata(null));
+    public Style? FilterCheckBoxStyle { get => (Style?)GetValue(FilterCheckBoxStyleProperty); set => SetValue(FilterCheckBoxStyleProperty, value); }
+
+    /// <summary>Стиль списка значений фильтра. null = implicit-стиль приложения.</summary>
+    public static readonly DependencyProperty FilterListBoxStyleProperty =
+        DependencyProperty.Register(nameof(FilterListBoxStyle), typeof(Style), typeof(DataGridEx), new FrameworkPropertyMetadata(null));
+    public Style? FilterListBoxStyle { get => (Style?)GetValue(FilterListBoxStyleProperty); set => SetValue(FilterListBoxStyleProperty, value); }
+
+    /// <summary>Стиль кнопок фильтра. null = implicit-стиль приложения.</summary>
+    public static readonly DependencyProperty FilterButtonStyleProperty =
+        DependencyProperty.Register(nameof(FilterButtonStyle), typeof(Style), typeof(DataGridEx), new FrameworkPropertyMetadata(null));
+    public Style? FilterButtonStyle { get => (Style?)GetValue(FilterButtonStyleProperty); set => SetValue(FilterButtonStyleProperty, value); }
+
+    #endregion
+
+    #region Filter logic (ICollectionView)
+
+    private System.Collections.IEnumerable? _originalSource;
+    private System.Windows.Data.ListCollectionView? _view;
+    private readonly HashSet<ColumnFilterState> _subscribedStates = new();
+
+    private void SubscribeState(ColumnFilterState state)
+    {
+        if (_subscribedStates.Add(state))
+            state.PropertyChanged += (_, _) => Dispatcher.BeginInvoke(ApplyFilterView);
+    }
+
+    private static string? GetPath(DataGridColumn column) =>
+        column is DataGridBoundColumn bc && bc.Binding is System.Windows.Data.Binding b ? b.Path?.Path : null;
+
+    private void ApplyFilterView()
+    {
+        var active = new List<(DataGridColumn Column, string? Path, ColumnFilterState State)>();
+        foreach (var column in Columns)
+        {
+            var kind = DataGridFilter.GetKind(column);
+            if (kind == FilterKind.None) continue;
+            var state = DataGridFilter.GetState(column);
+            SubscribeState(state);
+            if (state.IsActive || DataGridFilter.GetInputFilter(column) != null)
+                active.Add((column, GetPath(column), state));
+        }
+
+        if (active.Count == 0)
+        {
+            if (_view != null) { _view = null; ItemsSource = _originalSource; }
+            return;
+        }
+
+        if (_originalSource == null) return;
+        var list = _originalSource as System.Collections.IList ?? _originalSource.Cast<object>().ToList();
+        _view = new System.Windows.Data.ListCollectionView(list);
+        _view.Filter = row => PassesAll(row, active);
+        ItemsSource = _view;
+    }
+
+    private bool PassesAll(object row, List<(DataGridColumn Column, string? Path, ColumnFilterState State)> active)
+    {
+        foreach (var (column, path, state) in active)
+        {
+            var kind = DataGridFilter.GetKind(column);
+            object? value = path == null ? null : ReadPath(row, path);
+
+            if (!FilterLogic.MatchesCheckedSet(value, state.Values)) return false;
+
+            var resolver = DataGridFilter.GetInputFilter(column);
+            if (resolver != null)
+            {
+                var allowed = resolver(column, state.SearchText);
+                if (allowed != null && !allowed.Contains(value)) return false;
+            }
+            else if (!FilterLogic.Matches(kind, value, state.SearchText))
+            {
+                return false;
+            }
+
+            if (kind == FilterKind.Date &&
+                !FilterLogic.MatchesDateBounds(value, state.DateFrom, state.DateTo))
+                return false;
+        }
+        return true;
+    }
+
+    #endregion
+
+    #region Filter header sync
+
+    private DataGridColumnHeadersPresenter? _headersPresenter;
+
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        SyncFilterHeaders();
+    }
+
+    private void OnHeaderGeneratorStatusChanged(object? sender, EventArgs e)
+    {
+        if (_headersPresenter?.ItemContainerGenerator.Status == GeneratorStatus.ContainersGenerated)
+            Dispatcher.BeginInvoke(SyncFilterHeaders);
+    }
+
+    // Column у заголовка — CLR-property без уведомлений, поэтому зеркалируем attached
+    // Kind/State с колонки на сам заголовок (DP заголовка уведомляет шаблон).
+    // Презентер заголовков живёт во вложенном шаблоне ScrollViewer — ищем обходом дерева.
+    private void SyncFilterHeaders()
+    {
+        if (_headersPresenter == null)
+        {
+            _headersPresenter = FindDescendant<DataGridColumnHeadersPresenter>(this);
+            if (_headersPresenter != null)
+                _headersPresenter.ItemContainerGenerator.StatusChanged += OnHeaderGeneratorStatusChanged;
+        }
+        if (_headersPresenter == null) return;
+        SyncHeadersUnder(_headersPresenter);
+    }
+
+    private static T? FindDescendant<T>(DependencyObject root) where T : DependencyObject
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is T match) return match;
+            if (FindDescendant<T>(child) is T deeper) return deeper;
+        }
+        return null;
+    }
+
+    private void SyncHeadersUnder(DependencyObject root)
+    {
+        int count = VisualTreeHelper.GetChildrenCount(root);
+        for (int i = 0; i < count; i++)
+        {
+            var child = VisualTreeHelper.GetChild(root, i);
+            if (child is DataGridColumnHeader header && header.Column is DataGridColumn column)
+            {
+                var kind = DataGridFilter.GetKind(column);
+                DataGridFilter.SetKind(header, kind);
+                if (kind != FilterKind.None)
+                    DataGridFilter.SetState(header, DataGridFilter.GetState(column));
+                if (header.Template != null)
+                {
+                    if (header.Template.FindName("PART_FilterPanel", header) is FrameworkElement panel)
+                        panel.DataContext = kind != FilterKind.None ? DataGridFilter.GetState(column) : null;
+                    if (header.Template.FindName("PART_FilterHint", header) is System.Windows.Controls.TextBlock hint)                        hint.Text = kind switch
+                        {
+                            FilterKind.Number => "Число или диапазон: 10..20, ..20, 10.. (также 10-20). Галочки — выбор значений; поле — доп. условие (И).",
+                            FilterKind.Date => "Дата или диапазон: 15.01.2026, 01.01.2026..31.01.2026, ..31.01.2026. Галочки — выбор; поле — доп. условие (И).",
+                            _ => "Поиск по подстроке (без учёта регистра). Галочки — выбор значений; поле — доп. условие (И).",
+                        };
+                    if (header.Template.FindName("PART_DateRange", header) is UIElement dr)
+                        dr.Visibility = kind == FilterKind.Date ? Visibility.Visible : Visibility.Collapsed;
+                    if (header.Template.FindName("PART_FilterButton", header) is UIElement btn)
+                        btn.Visibility = kind != FilterKind.None && kind != FilterKind.Simple ? Visibility.Visible : Visibility.Collapsed;
+                    if (header.Template.FindName("PART_SimpleFilter", header) is UIElement txt)
+                        txt.Visibility = kind == FilterKind.Simple ? Visibility.Visible : Visibility.Collapsed;
+                }
+            }
+            SyncHeadersUnder(child);
+        }
+    }
+
+    #endregion
+
+    #region FooterCells
+
+    private static readonly DependencyPropertyKey FooterCellsPropertyKey =
+        DependencyProperty.RegisterReadOnly(
+            nameof(FooterCells),
+            typeof(ObservableCollection<DataGridFooterCell>),
+            typeof(DataGridEx),
+            new FrameworkPropertyMetadata(null));
+
+    /// <summary>Коллекция ячеек футера (read-only DP, изменяемая коллекция).</summary>
+    public static readonly DependencyProperty FooterCellsProperty = FooterCellsPropertyKey.DependencyProperty;
+
+    /// <summary>
+    /// Ячейки футера. Каждая ячейка привязана к колонке (<see cref="DataGridFooterCell.ColumnIndex"/>)
+    /// и может перекрывать несколько колонок (<see cref="DataGridFooterCell.ColumnSpan"/>).
+    /// </summary>
+    public ObservableCollection<DataGridFooterCell> FooterCells =>
+        (ObservableCollection<DataGridFooterCell>)GetValue(FooterCellsProperty);
+
+    #endregion
+
+    #region FooterVisibility
+
+    /// <summary>Видимость футера. Пустой футер не занимает места (высота 0).</summary>
+    public static readonly DependencyProperty FooterVisibilityProperty =
+        DependencyProperty.Register(
+            nameof(FooterVisibility),
+            typeof(Visibility),
+            typeof(DataGridEx),
+            new FrameworkPropertyMetadata(Visibility.Visible));
+
+    /// <inheritdoc cref="FooterVisibilityProperty"/>
+    public Visibility FooterVisibility
+    {
+        get => (Visibility)GetValue(FooterVisibilityProperty);
+        set => SetValue(FooterVisibilityProperty, value);
+    }
+
+    #endregion
+
+    #region FooterCellStyle
+
+    /// <summary>
+    /// Общий стиль ячеек футера (аналог <see cref="DataGrid.CellStyle"/>).
+    /// Применяется к ячейкам без собственного стиля; как и CellStyle, должен быть
+    /// основан на стандартном стиле DataGridFooterCell (BasedOn), чтобы сохранить шаблон.
+    /// </summary>
+    public static readonly DependencyProperty FooterCellStyleProperty =
+        DependencyProperty.Register(
+            nameof(FooterCellStyle),
+            typeof(Style),
+            typeof(DataGridEx),
+            new FrameworkPropertyMetadata(null, OnFooterCellStyleChanged));
+
+    /// <inheritdoc cref="FooterCellStyleProperty"/>
+    public Style? FooterCellStyle
+    {
+        get => (Style?)GetValue(FooterCellStyleProperty);
+        set => SetValue(FooterCellStyleProperty, value);
+    }
+
+    private static void OnFooterCellStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var grid = (DataGridEx)d;
+        foreach (DataGridFooterCell cell in grid.FooterCells)
+        {
+            // Снимаем стиль, который мы сами применили ранее, чтобы применить новый.
+            if (e.OldValue != null && cell.ReadLocalValue(StyleProperty) == e.OldValue)
+            {
+                cell.ClearValue(StyleProperty);
+            }
+            ApplyFooterCellStyle(grid, cell);
+        }
+    }
+
+    internal static void ApplyFooterCellStyle(DataGridEx grid, DataGridFooterCell cell)
+    {
+        if (grid.FooterCellStyle is Style style &&
+            cell.ReadLocalValue(StyleProperty) == DependencyProperty.UnsetValue)
+        {
+            cell.Style = style;
+        }
+    }
+
+    #endregion
+}

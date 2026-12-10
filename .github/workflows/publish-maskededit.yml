@@ -1,0 +1,76 @@
+name: Publish MaskedEdit (NuGet)
+
+# Публикация Ti-Soft.MaskedEdit по тегу maskededit/v/X.Y.Z. MinVer берёт версию из тега.
+# NuGet trusted publishing (OIDC). Настройка: политика для Ti-Soft.MaskedEdit, привязанная к
+# titeha/WPF-Controls и этому файлу; repo-переменная NUGET_USER.
+on:
+  push:
+    tags: ['maskededit/v*']
+
+jobs:
+  publish:
+    runs-on: windows-latest
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Test MaskedEdit
+        run: dotnet test tests/MaskedEdit.Tests/MaskedEdit.Tests.csproj -c Release --verbosity quiet
+
+      - name: Pack
+        run: dotnet pack src/MaskedEdit/MaskedEdit.csproj -c Release -o out
+
+      - name: SBOM
+        shell: bash
+        run: |
+          set -euo pipefail
+          dotnet tool install --global CycloneDX --version 6.3.1
+          dotnet CycloneDX src/MaskedEdit/MaskedEdit.csproj --output out --json
+          test -s out/bom.json
+
+      - name: NuGet login (trusted publishing / OIDC)
+        id: nuget-login
+        uses: NuGet/login@v1
+        with:
+          user: ${{ vars.NUGET_USER || secrets.NUGET_USER }}
+
+      - name: Push to NuGet
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path out -Filter *.nupkg | ForEach-Object {
+            dotnet nuget push $_.FullName --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          }
+          Get-ChildItem -Path out -Filter *.snupkg | ForEach-Object {
+            dotnet nuget push $_.FullName --api-key "${{ steps.nuget-login.outputs.NUGET_API_KEY }}" --source https://api.nuget.org/v3/index.json --skip-duplicate
+          }
+
+      - name: Release notes (из аннотации тега)
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$GITHUB_REF_NAME"
+          git fetch --force origin "refs/tags/$tag:refs/tags/$tag" || true
+          : > release-notes.md
+          if [ "$(git cat-file -t "refs/tags/$tag" 2>/dev/null || echo missing)" = "tag" ]; then
+            git cat-file tag "refs/tags/$tag" | awk 'f { print } /^$/ && !f { f = 1 }' > release-notes.md
+          fi
+          if [ ! -s release-notes.md ]; then
+            echo "Релиз $tag (коммит $GITHUB_SHA)." > release-notes.md
+          fi
+
+      - name: GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: |
+            out/*.nupkg
+            out/*.snupkg
+            out/*.json
