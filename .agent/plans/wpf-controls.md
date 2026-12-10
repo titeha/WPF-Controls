@@ -20,5 +20,11 @@
 
 ## Дальше
 - Добавлять новые контролы как отдельные проекты/пакеты.
-- При необходимости полный mono-repo (перенос проектов) — отдельным решением, не сейчас.
-- Порт Avalonia: общий core (MaskParser/FilterLogic) + Avalonia-head.
+- Порт Avalonia: общий core (MaskParser/FilterLogic) + Avalonia-head; затем MAUI/WinUI3.
+
+## Публикация из mono-repo (done)
+- Пользователь поправил политику DataGridEx (repo→WPF-Controls, workflow→publish-datagridex.yml)
+  и создал политику MaskedEdit; переменная NUGET_USER на новом репо.
+- Теги datagridex/v0.2.2 + maskededit/v0.1.0 запушены в оба; оба publish-прогона success.
+- Пакеты Ti-Soft.DataGridEx 0.2.2 и Ti-Soft.MaskedEdit 0.1.0 приняты NuGet (индекс догоняет).
+- Старые репо (DataGridEx/MaskedEdit) — архивировать после проверки, не удалять сразу.
