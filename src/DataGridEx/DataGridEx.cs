@@ -252,6 +252,27 @@ public class DataGridEx : DataGrid
 
     private static System.Windows.Controls.GroupStyle BuildGroupStyle()
     {
+        var header = BuildGroupHeaderTemplate();
+
+        // Контейнер группы: Expander даёт +/- и схлопывание (штатный GroupItem его не имеет).
+        var ct = new ControlTemplate(typeof(System.Windows.Controls.GroupItem));
+        var exp = new FrameworkElementFactory(typeof(Expander));
+        exp.SetValue(Expander.IsExpandedProperty, true);
+        exp.SetValue(Expander.HeaderTemplateProperty, header);
+        exp.SetBinding(Expander.HeaderProperty, new System.Windows.Data.Binding());
+        var items = new FrameworkElementFactory(typeof(ItemsPresenter));
+        items.SetValue(MarginProperty, new Thickness(16, 0, 0, 0));
+        exp.AppendChild(items);
+        ct.VisualTree = exp;
+
+        var containerStyle = new Style(typeof(System.Windows.Controls.GroupItem));
+        containerStyle.Setters.Add(new Setter(Control.TemplateProperty, ct));
+
+        return new System.Windows.Controls.GroupStyle { HeaderTemplate = header, ContainerStyle = containerStyle };
+    }
+
+    private static DataTemplate BuildGroupHeaderTemplate()
+    {
         var sp = new FrameworkElementFactory(typeof(StackPanel));
         sp.SetValue(StackPanel.OrientationProperty, Orientation.Horizontal);
         var name = new FrameworkElementFactory(typeof(TextBlock));
@@ -264,7 +285,10 @@ public class DataGridEx : DataGrid
         count.SetValue(TextBlock.ForegroundProperty, System.Windows.Media.Brushes.Gray);
         sp.AppendChild(name);
         sp.AppendChild(count);
-        return new System.Windows.Controls.GroupStyle { HeaderTemplate = new DataTemplate { VisualTree = sp } };
+
+        var sub = new FrameworkElementFactory(typeof(GroupSubtotalsText));
+        sp.AppendChild(sub);
+        return new DataTemplate { VisualTree = sp };
     }
 
     private bool PassesAll(object row, List<(DataGridColumn Column, string? Path, ColumnFilterState State)> active)
@@ -306,6 +330,16 @@ public class DataGridEx : DataGrid
     {
         get => (bool)GetValue(ShowGroupPanelProperty);
         set => SetValue(ShowGroupPanelProperty, value);
+    }
+
+    /// <summary>Показывать промежуточные итоги по столбцам в строке группы.</summary>
+    public static readonly DependencyProperty ShowGroupSubtotalsProperty =
+        DependencyProperty.Register(nameof(ShowGroupSubtotals), typeof(bool), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(false));
+    public bool ShowGroupSubtotals
+    {
+        get => (bool)GetValue(ShowGroupSubtotalsProperty);
+        set => SetValue(ShowGroupSubtotalsProperty, value);
     }
 
     private static readonly DependencyPropertyKey GroupByColumnsPropertyKey =

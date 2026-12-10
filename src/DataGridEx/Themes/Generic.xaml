@@ -11,6 +11,7 @@
                     xmlns:local="clr-namespace:DataGridEx">
 
     <BooleanToVisibilityConverter x:Key="Bool2Vis"/>
+    <local:IndexToIndentConverter x:Key="IndexToIndent"/>
 
     <!-- Заголовок колонки с кнопкой-фильтром (дропдаун как у ComboBox) и simple-строкой. -->
     <Style x:Key="DataGridExColumnHeaderStyle" TargetType="{x:Type DataGridColumnHeader}"
@@ -183,14 +184,16 @@
                                             </Style>
                                         </TextBlock.Style>
                                     </TextBlock>
-                                    <ItemsControl ItemsSource="{Binding GroupByColumns, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}">
+                                    <ItemsControl ItemsSource="{Binding GroupByColumns, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}" AlternationCount="64">
                                         <ItemsControl.ItemsPanel>
-                                            <ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate>
+                                            <ItemsPanelTemplate><StackPanel Orientation="Vertical"/></ItemsPanelTemplate>
                                         </ItemsControl.ItemsPanel>
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
-                                                <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Margin="0,0,4,0" Padding="4,2">
+                                                <Border Background="{DynamicResource {x:Static SystemColors.WindowBrushKey}}" BorderBrush="Gray" BorderThickness="1" CornerRadius="3" Padding="4,2"
+                                                        Margin="{Binding (ItemsControl.AlternationIndex), RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource IndexToIndent}}">
                                                     <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="└─" Foreground="Gray" VerticalAlignment="Center" Margin="0,0,4,0"/>
                                                         <TextBlock Text="{Binding Header}" FontWeight="Bold" VerticalAlignment="Center"/>
                                                         <Button Content="×" Margin="6,0,0,0" Padding="2,0" VerticalAlignment="Center"
                                                                 Command="{Binding UngroupCommand, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
