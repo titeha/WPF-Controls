@@ -35,6 +35,7 @@
                                 ShowRowNumbers="True"
                                 ShowGroupPanel="True"
                                 ShowGroupSubtotals="True"
+                                IsGroupExpanded="True"
                                 AutoGenerateColumns="False"
                                 FrozenColumnCount="1"
                                 CanUserAddRows="False"

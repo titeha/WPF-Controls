@@ -256,8 +256,7 @@ public class DataGridEx : DataGrid
 
         // Контейнер группы: Expander даёт +/- и схлопывание (штатный GroupItem его не имеет).
         var ct = new ControlTemplate(typeof(System.Windows.Controls.GroupItem));
-        var exp = new FrameworkElementFactory(typeof(Expander));
-        exp.SetValue(Expander.IsExpandedProperty, true);
+        var exp = new FrameworkElementFactory(typeof(GroupExpander));
         exp.SetValue(Expander.HeaderTemplateProperty, header);
         exp.SetBinding(Expander.HeaderProperty, new System.Windows.Data.Binding());
         var items = new FrameworkElementFactory(typeof(ItemsPresenter));
@@ -340,6 +339,16 @@ public class DataGridEx : DataGrid
     {
         get => (bool)GetValue(ShowGroupSubtotalsProperty);
         set => SetValue(ShowGroupSubtotalsProperty, value);
+    }
+
+    /// <summary>Раскрыты ли группы по умолчанию (false = автоматически схлопывать при группировке).</summary>
+    public static readonly DependencyProperty IsGroupExpandedProperty =
+        DependencyProperty.Register(nameof(IsGroupExpanded), typeof(bool), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(true));
+    public bool IsGroupExpanded
+    {
+        get => (bool)GetValue(IsGroupExpandedProperty);
+        set => SetValue(IsGroupExpandedProperty, value);
     }
 
     private static readonly DependencyPropertyKey GroupByColumnsPropertyKey =
