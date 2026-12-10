@@ -15,6 +15,17 @@ public sealed class RowItem
     public required string Comment { get; init; }
 }
 
+/// <summary>Модель с атрибутами колонок (демо автогенерации без code-behind).</summary>
+public sealed class AttrRow
+{
+    [DataGridColumn(Name = "Код", Order = 0, Width = 70)] public string Code { get; init; } = "";
+    [DataGridColumn(Name = "Наименование", Order = 1)] public string Name { get; init; } = "";
+    [System.ComponentModel.DataAnnotations.Display(Name = "Категория", Order = 2)] public string Category { get; init; } = "";
+    [DataGridColumn(Name = "Цена", Order = 3, StringFormat = "N2")] public decimal Price { get; init; }
+    [System.ComponentModel.Browsable(false)] public string Internal { get; init; } = "";
+    [DataGridColumn(Browse = false)] public string Hidden { get; init; } = "";
+}
+
 /// <summary>Данные тестера: строки и итоги для футера.</summary>
 public sealed class TestViewModel : INotifyPropertyChanged
 {
@@ -69,6 +80,12 @@ public sealed class TestViewModel : INotifyPropertyChanged
     }
 
     public int TotalCount => Rows.Count;
+
+    public IReadOnlyList<AttrRow> AttrRows { get; } = new List<AttrRow>
+    {
+        new() { Code = "A-01", Name = "Кабель", Category = "Кабель", Price = 182.5m, Internal = "x", Hidden = "y" },
+        new() { Code = "C-01", Name = "Светильник", Category = "Свет", Price = 1240m, Internal = "x", Hidden = "y" },
+    };
     public int TotalQuantity => Rows.Sum(r => r.Quantity);
     public decimal TotalSum => Rows.Sum(r => r.Sum);
 }

@@ -82,8 +82,8 @@
 
             <GroupBox Header="DataGridEx без футера (контроль стандартного вида)" Grid.Row="2">
                 <dgx:DataGridEx x:Name="ControlGrid"
-                                ItemsSource="{Binding Rows}"
-                                AutoGenerateColumns="False"
+                                ItemsSource="{Binding AttrRows}"
+                                AutoGenerateColumns="True"
                                 CanUserAddRows="False"
                                 IsReadOnly="True"/>
             </GroupBox>
