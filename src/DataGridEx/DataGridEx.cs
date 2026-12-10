@@ -65,8 +65,8 @@ public class DataGridEx : DataGrid
             e.Row.Header = new TextBlock
             {
                 Text = (e.Row.GetIndex() + 1).ToString(),
-                Margin = new Thickness(6, 0, 6, 0),
-                HorizontalAlignment = HorizontalAlignment.Center,
+                Margin = new Thickness(6, 0, 4, 0),
+                HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
             };
     }
