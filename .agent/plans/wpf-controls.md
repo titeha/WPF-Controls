@@ -35,6 +35,6 @@
   футере через CompositeCollection (FooterCells+AutoSummaryCells), пересчёт по отфильтрованным строкам;
   SummaryLogic + тесты. Свободный FooterTemplate (DataContext=грид, без цикла в логическом дереве).
   Левый угол футера = RowHeaderWidth. Идеи из ExtendedDataGrid (зеркальный грид для итогов) noted.
-- Группировка (pending): панель над заголовком, drag колонок → уровни, +/- раскрытие
-  (ListCollectionView.GroupDescriptions + GroupStyle Expander), многоуровневая.
-- После группировки — релиз 0.3.0.
+- Группировка (done): G1 панель+чипы+GroupDescriptions+GroupStyle; G2 drag заголовка на панель
+  (уровни) и обратно на заголовки (reorder). Многоуровневая вложенность с +/- раскрытием.
+- Релиз 0.3.0 (done): тег datagridex/v0.3.0, publish success. Номера строк выровнены вправо.
