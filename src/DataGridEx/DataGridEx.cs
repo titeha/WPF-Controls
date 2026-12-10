@@ -28,9 +28,88 @@ public class DataGridEx : DataGrid
     public DataGridEx()
     {
         SetValue(FooterCellsPropertyKey, new ObservableCollection<DataGridFooterCell>());
+        AutoSummaryCells = new ObservableCollection<DataGridFooterCell>();
+        var composite = new System.Windows.Data.CompositeCollection();
+        composite.Add(new System.Windows.Data.CollectionContainer { Collection = FooterCells });
+        composite.Add(new System.Windows.Data.CollectionContainer { Collection = AutoSummaryCells });
+        SetValue(FooterItemsPropertyKey, composite);
         Columns.CollectionChanged += (_, _) => Dispatcher.BeginInvoke(SyncFilterHeaders);
-        Loaded += (_, _) => { SyncFilterHeaders(); RefreshFilterValues(); };
+        Loaded += (_, _) => { SyncFilterHeaders(); RefreshFilterValues(); RefreshSummaries(); };
+        LoadingRow += OnLoadingRow;
+        ((System.Collections.Specialized.INotifyCollectionChanged)Items).CollectionChanged += (_, _) => Dispatcher.BeginInvoke(RefreshSummaries);
     }
+
+    #region Row numbers / summaries / footer template
+
+    /// <summary>Показывать номер строки в заголовке строки.</summary>
+    public static readonly DependencyProperty ShowRowNumbersProperty =
+        DependencyProperty.Register(nameof(ShowRowNumbers), typeof(bool), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(false, OnShowRowNumbersChanged));
+    public bool ShowRowNumbers
+    {
+        get => (bool)GetValue(ShowRowNumbersProperty);
+        set => SetValue(ShowRowNumbersProperty, value);
+    }
+
+    private static void OnShowRowNumbersChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        var grid = (DataGridEx)d;
+        if (!(bool)e.NewValue)
+            foreach (var item in grid.Items) { if (grid.ItemContainerGenerator.ContainerFromItem(item) is DataGridRow r) r.Header = null; }
+        grid.Items.Refresh();
+    }
+
+    private void OnLoadingRow(object? sender, DataGridRowEventArgs e)
+    {
+        if (ShowRowNumbers) e.Row.Header = (e.Row.GetIndex() + 1).ToString();
+    }
+
+    /// <summary>Свободный шаблон футера (на всю ширину), DataContext = грид.</summary>
+    public static readonly DependencyProperty FooterTemplateProperty =
+        DependencyProperty.Register(nameof(FooterTemplate), typeof(DataTemplate), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(null));
+    public DataTemplate? FooterTemplate
+    {
+        get => (DataTemplate?)GetValue(FooterTemplateProperty);
+        set => SetValue(FooterTemplateProperty, value);
+    }
+
+    private ObservableCollection<DataGridFooterCell> AutoSummaryCells { get; }
+
+    private static readonly DependencyPropertyKey FooterItemsPropertyKey =
+        DependencyProperty.RegisterReadOnly(nameof(FooterItems), typeof(System.Windows.Data.CompositeCollection), typeof(DataGridEx),
+            new FrameworkPropertyMetadata(null));
+    public static readonly DependencyProperty FooterItemsProperty = FooterItemsPropertyKey.DependencyProperty;
+    public System.Windows.Data.CompositeCollection FooterItems => (System.Windows.Data.CompositeCollection)GetValue(FooterItemsProperty);
+
+    /// <summary>Пересчёт автоитогов по текущим (отфильтрованным) строкам.</summary>
+    private void RefreshSummaries()
+    {
+        if (ItemsSource is not System.Collections.IEnumerable items) return;
+        var values = new List<object?>();
+        foreach (var it in items) values.Add(it);
+
+        for (int i = 0; i < Columns.Count; i++)
+        {
+            var operand = DataGridSummary.GetOperand(Columns[i]);
+            var existing = AutoSummaryCells.FirstOrDefault(c => c.ColumnIndex == i);
+            if (operand == SummaryOperand.None)
+            {
+                if (existing != null) AutoSummaryCells.Remove(existing);
+                continue;
+            }
+            if (existing == null)
+            {
+                existing = new DataGridFooterCell { ColumnIndex = i, FontWeight = FontWeights.Bold, HorizontalContentAlignment = HorizontalAlignment.Right };
+                AutoSummaryCells.Add(existing);
+            }
+            var path = Columns[i] is DataGridBoundColumn bc && bc.Binding is System.Windows.Data.Binding b ? b.Path?.Path : null;
+            var colValues = path == null ? values : values.Select(v => ReadPath(v, path));
+            existing.Content = SummaryLogic.Compute(operand, colValues);
+        }
+    }
+
+    #endregion
 
     #region Filter values auto-fill
 
@@ -40,7 +119,7 @@ public class DataGridEx : DataGrid
         if (e.Property == ItemsSourceProperty && !ReferenceEquals(e.NewValue, _view))
         {
             _originalSource = e.NewValue as System.Collections.IEnumerable;
-            Dispatcher.BeginInvoke(new Action(() => { RefreshFilterValues(); ApplyFilterView(); }));
+            Dispatcher.BeginInvoke(new Action(() => { RefreshFilterValues(); ApplyFilterView(); RefreshSummaries(); }));
         }
     }
 
@@ -143,6 +222,7 @@ public class DataGridEx : DataGrid
         if (active.Count == 0)
         {
             if (_view != null) { _view = null; ItemsSource = _originalSource; }
+            RefreshSummaries();
             return;
         }
 
@@ -151,6 +231,7 @@ public class DataGridEx : DataGrid
         _view = new System.Windows.Data.ListCollectionView(list);
         _view.Filter = row => PassesAll(row, active);
         ItemsSource = _view;
+        RefreshSummaries();
     }
 
     private bool PassesAll(object row, List<(DataGridColumn Column, string? Path, ColumnFilterState State)> active)

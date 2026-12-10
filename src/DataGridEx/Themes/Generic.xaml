@@ -202,12 +202,28 @@
                                                  Value="{Binding Path=VerticalOffset, RelativeSource={RelativeSource TemplatedParent}, Mode=OneWay}"
                                                  Visibility="{TemplateBinding ComputedVerticalScrollBarVisibility}"/>
 
-                                        <!--Footer-->
-                                        <local:DataGridFooterPresenter Grid.Row="2" Grid.Column="1"
-                                                           Name="PART_FooterPresenter"
-                                                           HorizontalOffset="{Binding ContentHorizontalOffset, RelativeSource={RelativeSource TemplatedParent}}"
-                                                           ItemsSource="{Binding FooterCells, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
-                                                           Visibility="{Binding FooterVisibility, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"/>
+                                        <!--Footer: левый угол + лента ячеек + свободный шаблон-->
+                                        <Border Grid.Row="2" Grid.Column="0"
+                                                Width="{Binding RowHeaderWidth, RelativeSource={RelativeSource AncestorType={x:Type DataGrid}}}"
+                                                Background="{DynamicResource {x:Static SystemColors.ControlBrushKey}}"/>
+                                        <StackPanel Grid.Row="2" Grid.Column="1">
+                                            <local:DataGridFooterPresenter Name="PART_FooterPresenter"
+                                                               HorizontalOffset="{Binding ContentHorizontalOffset, RelativeSource={RelativeSource TemplatedParent}}"
+                                                               ItemsSource="{Binding FooterItems, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
+                                                               Visibility="{Binding FooterVisibility, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"/>
+                                            <ContentControl DataContext="{Binding RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
+                                                            ContentTemplate="{Binding FooterTemplate, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}">
+                                                <ContentControl.Style>
+                                                    <Style TargetType="ContentControl">
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding FooterTemplate, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}" Value="{x:Null}">
+                                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentControl.Style>
+                                            </ContentControl>
+                                        </StackPanel>
 
                                         <Grid Grid.Row="3" Grid.Column="1">
                                             <Grid.ColumnDefinitions>
