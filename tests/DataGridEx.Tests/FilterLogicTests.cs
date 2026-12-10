@@ -54,6 +54,14 @@ public class FilterLogicTests
     }
 
     [Fact]
+    public void Simple_TreatsNumbersAsText() =>
+        Assert.True(FilterLogic.Matches(FilterKind.Simple, 12345, "234"));
+
+    [Fact]
+    public void Simple_TreatsDatesAsText() =>
+        Assert.True(FilterLogic.Matches(FilterKind.Simple, new DateTime(2026, 1, 15), "2026"));
+
+    [Fact]
     public void CheckedSet_AllMeansNoRestriction()
     {
         var values = new List<FilterValueItem> { new("a"), new("b") };

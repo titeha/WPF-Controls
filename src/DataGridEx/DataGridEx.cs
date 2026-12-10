@@ -535,8 +535,17 @@ public class DataGridEx : DataGrid
                         dr.Visibility = kind == FilterKind.Date ? Visibility.Visible : Visibility.Collapsed;
                     if (header.Template.FindName("PART_FilterButton", header) is UIElement btn)
                         btn.Visibility = kind != FilterKind.None && kind != FilterKind.Simple ? Visibility.Visible : Visibility.Collapsed;
-                    if (header.Template.FindName("PART_SimpleFilter", header) is UIElement txt)
-                        txt.Visibility = kind == FilterKind.Simple ? Visibility.Visible : Visibility.Collapsed;
+                    if (header.Template.FindName("PART_SimpleFilter", header) is System.Windows.Controls.TextBox simple)
+                    {
+                        simple.Visibility = kind == FilterKind.Simple ? Visibility.Visible : Visibility.Collapsed;
+                        if (kind == FilterKind.Simple)
+                            simple.SetBinding(System.Windows.Controls.TextBox.TextProperty, new System.Windows.Data.Binding(nameof(ColumnFilterState.SearchText))
+                            {
+                                Source = DataGridFilter.GetState(column),
+                                Mode = System.Windows.Data.BindingMode.TwoWay,
+                                UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged,
+                            });
+                    }
                 }
             }
             SyncHeadersUnder(child);
