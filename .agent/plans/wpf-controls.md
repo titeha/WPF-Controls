@@ -28,3 +28,13 @@
 - Теги datagridex/v0.2.2 + maskededit/v0.1.0 запушены в оба; оба publish-прогона success.
 - Пакеты Ti-Soft.DataGridEx 0.2.2 и Ti-Soft.MaskedEdit 0.1.0 приняты NuGet (индекс догоняет).
 - Старые репо (DataGridEx/MaskedEdit) — архивировать после проверки, не удалять сразу.
+
+## S14: номера строк + автоитоги + группировка
+- Номера строк (done): ShowRowNumbers, LoadingRow → Header=index+1.
+- Автоитоги (done): attached DataGridSummary.Operand (Sum/Count/Average/Min/Max), авто-ячейки в
+  футере через CompositeCollection (FooterCells+AutoSummaryCells), пересчёт по отфильтрованным строкам;
+  SummaryLogic + тесты. Свободный FooterTemplate (DataContext=грид, без цикла в логическом дереве).
+  Левый угол футера = RowHeaderWidth. Идеи из ExtendedDataGrid (зеркальный грид для итогов) noted.
+- Группировка (pending): панель над заголовком, drag колонок → уровни, +/- раскрытие
+  (ListCollectionView.GroupDescriptions + GroupStyle Expander), многоуровневая.
+- После группировки — релиз 0.3.0.
