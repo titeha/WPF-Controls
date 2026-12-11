@@ -1,6 +1,7 @@
 namespace DataGridExTestApp;
 
 using System.ComponentModel;
+using DataGridEx;
 
 /// <summary>Строка тестовых данных.</summary>
 public sealed class RowItem
