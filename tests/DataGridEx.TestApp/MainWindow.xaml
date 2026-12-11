@@ -49,7 +49,7 @@
                         <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="90" dgx:DataGridFilter.Kind="Number" dgx:DataGridSummary.Operand="Sum"/>
                         <DataGridTextColumn Header="Сумма" Binding="{Binding Sum, StringFormat=N2}" Width="130" dgx:DataGridSummary.Operand="Sum"/>
                         <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat=d}" Width="110" dgx:DataGridFilter.Kind="Date"/>
-                        <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="260"/>
+                        <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="260" dgx:DataGridFilter.Kind="String"/>
                     </dgx:DataGridEx.Columns>
                     <dgx:DataGridEx.FooterCells>
                         <dgx:DataGridFooterCell ColumnIndex="0" ColumnSpan="2" Content="Итого:"

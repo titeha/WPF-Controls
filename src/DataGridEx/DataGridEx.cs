@@ -458,6 +458,28 @@ public class DataGridEx : DataGrid
 
     #region Grouping drag-drop
 
+    private readonly HashSet<System.Windows.Controls.Primitives.Popup> _hookedPopups = new();
+
+    /// <summary>Не выпускаем popup фильтра за правый/левый край окна грида.</summary>
+    private void OnFilterPopupOpened(object? sender, EventArgs e)
+    {
+        if (sender is not System.Windows.Controls.Primitives.Popup popup) return;
+        if (popup.TemplatedParent is not DataGridColumnHeader header) return;
+        var window = Window.GetWindow(header);
+        if (window == null) return;
+        if (header.Template.FindName("PART_FilterButton", header) is not UIElement btn) return;
+
+        double width = (popup.Child as FrameworkElement)?.DesiredSize.Width ?? 0;
+        if (width <= 0) width = 240;
+        double left = btn.TransformToAncestor(window).Transform(new Point(0, 0)).X;
+        const double m = 8;
+        double offset = 0;
+        double overflow = left + width - (window.ActualWidth - m);
+        if (overflow > 0) offset = -overflow;
+        if (left + offset < m) offset = m - left;
+        popup.HorizontalOffset = offset;
+    }
+
     private const string ColumnDataFormat = "TiSoft.DataGridColumn";
     private DataGridColumn? _dragColumn;
     private Point _dragStart;
@@ -620,6 +642,8 @@ public class DataGridEx : DataGrid
                                 UpdateSourceTrigger = System.Windows.Data.UpdateSourceTrigger.PropertyChanged,
                             });
                     }
+                    if (header.Template.FindName("PART_FilterPopup", header) is System.Windows.Controls.Primitives.Popup popup && _hookedPopups.Add(popup))
+                        popup.Opened += OnFilterPopupOpened;
                 }
             }
             SyncHeadersUnder(child);

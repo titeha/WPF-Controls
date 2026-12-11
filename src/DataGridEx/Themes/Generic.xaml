@@ -54,7 +54,7 @@
                         <TextBox x:Name="PART_SimpleFilter" Grid.Row="1" Visibility="Collapsed"
                                  Style="{Binding FilterTextBoxStyle, RelativeSource={RelativeSource AncestorType={x:Type local:DataGridEx}}}"
                                  Margin="2,1" Padding="2,1"/>
-                        <Popup IsOpen="{Binding IsChecked, ElementName=PART_FilterButton}"
+                        <Popup x:Name="PART_FilterPopup" IsOpen="{Binding IsChecked, ElementName=PART_FilterButton}"
                                StaysOpen="False" Placement="Bottom" AllowsTransparency="True"
                                PlacementTarget="{Binding ElementName=PART_FilterButton}">
                             <Border x:Name="PART_FilterPanel"
