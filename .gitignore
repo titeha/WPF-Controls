@@ -17,3 +17,12 @@ publish/
 TestResults/
 # Эталонные исходники dotnet/wpf (вложенный clone, не входит в git)
 upstream/
+
+# .agent: в git идут только планы; логи и времянка остаются локально.
+/.agent/*
+!/.agent/plans/
+# и внутри разрешённых папок не тащим очевидный мусор
+.agent/**/*.log
+.agent/**/*.tmp
+.agent/**/*.bak
+.agent/**/*~
