@@ -1,6 +1,6 @@
 # План: документация, коммиты, пуш, подготовка NuGet
 
-Статус: in_progress. Авторизация: пользователь явно разрешил коммит + пуш + подготовку к публикации
+Статус: complete. Авторизация: пользователь явно разрешил коммит + пуш + подготовку к публикации
 («Да, коммитим, потом надо пушить… готовить к публикации… документацию в порядок»).
 Сама публикация (теги/политики NuGet) — НЕ выполняется: подготовка + инструкция пользователю.
 Ветка: feature/markdown-updown (база main 02c173a). Origin: push в GitHub + GitFlic (dual).
@@ -52,4 +52,12 @@
   pack 6 пакетов в artifacts/package/release; nuspec проверен: Markdown net10 без зависимостей,
   UpDown net8.0-windows без зависимостей, Avalonia → core+Avalonia 12.1.2+DataGrid 12.1.2,
   WPF DataGridEx → core; README внутри всех. Версии pre-release (тегов ещё нет — ожидаемо).
-- R4: in_progress (коммиты). R5–R6: pending.
+- R4: **done** — 3 коммита на feature/markdown-updown: 350ab87 (Avalonia-порт+core+фиксы F2/F3/F5+CI),
+  87f8483 (Markdown+UpDown+фиксы F1/F4/F6), cf8ef62 (LICENSE/README/workflow markdown+updown/sln/планы;
+  amend: MaskedEdit README). Дерево чистое (git status пуст, ignored-артефакты вне git).
+- R5: **done** — `git push -u origin feature/markdown-updown`: оба push-URL (GitHub+GitFlic)
+  «Everything up-to-date», ls-remote = cf8ef62 (artifacts/push.txt). CI запустится на пуш ветки.
+- R6: **done** — инструкция релиза выдана в чате (политики NuGet, порядок тегов). Публикация НЕ выполнялась.
+
+Статус: **complete**. Next (решение пользователя): merge в main; политики trusted publishing;
+теги datagridcore/v0.1.0 → datagridex/v0.7.0 + avaloniadatagridex/v0.1.0; markdown/v0.1.0, updown/v0.1.0.
