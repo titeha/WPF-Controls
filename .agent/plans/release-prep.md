@@ -59,5 +59,11 @@
   «Everything up-to-date», ls-remote = cf8ef62 (artifacts/push.txt). CI запустится на пуш ветки.
 - R6: **done** — инструкция релиза выдана в чате (политики NuGet, порядок тегов). Публикация НЕ выполнялась.
 
-Статус: **complete**. Next (решение пользователя): merge в main; политики trusted publishing;
-теги datagridcore/v0.1.0 → datagridex/v0.7.0 + avaloniadatagridex/v0.1.0; markdown/v0.1.0, updown/v0.1.0.
+Статус: **complete**. Merge выполнен по запросу пользователя: main = 9adb4a3 (fast-forward
+02c173a..9adb4a3, +коммит 9adb4a3 «план complete»), запушен в GitHub и GitFlic
+(artifacts/push-main.txt), дерево чистое, текущая ветка main. CI запущен на main.
+Next (решение пользователя): политики trusted publishing; теги datagridex/v0.7.0,
+avaloniadatagridex/v0.1.0, markdown/v0.1.0, updown/v0.1.0 (порядок не важен).
+ИЗМЕНЕНИЕ АРХИТЕКТУРЫ (embed-core.md): DataGrid.Core вкомпилирован в оба UI-пакета (shared-source),
+отдельный пакет Ti-Soft.DataGrid.Core НЕ публикуется; publish-datagridcore.yml удалён;
+политика и тег datagridcore больше не нужны; TypeForwardedTo удалён (совместимость с 0.6.x).

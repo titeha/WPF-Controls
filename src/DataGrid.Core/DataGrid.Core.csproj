@@ -7,6 +7,9 @@
     <LangVersion>latest</LangVersion>
     <RootNamespace>DataGridEx</RootNamespace>
     <AssemblyName>DataGridEx.Core</AssemblyName>
+    <!-- НЕ пакет: общие исходники компилируются прямо в WPF- и Avalonia-сборки (shared-source).
+         Проект остаётся в решении как контейнер исходников и для прямого построения. -->
+    <IsPackable>false</IsPackable>
     <!-- XML-документация для IntelliSense у потребителя. -->
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);1591</NoWarn>

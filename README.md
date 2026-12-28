@@ -12,7 +12,7 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 |---|---|---|
 | `src/DataGridEx` | `Ti-Soft.DataGridEx` (WPF) | `datagridex/vX.Y.Z` |
 | `src/MaskedEdit` | `Ti-Soft.MaskedEdit` (WPF) | `maskededit/vX.Y.Z` |
-| `src/DataGrid.Core` | `Ti-Soft.DataGrid.Core` (общая логика фильтров) | `datagridcore/vX.Y.Z` |
+| `src/DataGrid.Core` | общие исходники фильтров (вкомпилированы в оба DataGrid-пакета, не пакет) | — |
 | `src/Avalonia.DataGridEx` | `Ti-Soft.Avalonia.DataGridEx` (Avalonia) | `avaloniadatagridex/vX.Y.Z` |
 | `src/Markdown.Core` | `Ti-Soft.Markdown` | `markdown/vX.Y.Z` |
 | `src/UpDown` | `Ti-Soft.UpDown` | `updown/vX.Y.Z` |
@@ -27,13 +27,13 @@ Avalonia-порт: футер + колоночные фильтры (MaskedTextB
 ## CI/CD
 - `ci.yml` — сборка + тесты всех контролов (windows-latest) и кроссплатформенной части
   core+Avalonia (ubuntu-latest) на пуш/PR.
-- `publish-datagridex.yml` / `publish-maskededit.yml` / `publish-datagridcore.yml` /
+- `publish-datagridex.yml` / `publish-maskededit.yml` /
   `publish-avalonia-datagridex.yml` / `publish-markdown.yml` / `publish-updown.yml` —
   публикация **по тегу** своего пакета:
   тесты → pack → SBOM → NuGet trusted publishing (OIDC) → GitHub Release.
 - Версия из тега (MinVer, per-package префикс). Между тегами — pre-release.
-- Порядок релиза: сначала `datagridcore/v*` (от core зависят WPF- и Avalonia-пакеты),
-  затем `datagridex/v*` / `avaloniadatagridex/v*` на том же коммите.
+- Пакеты независимы (общая логика фильтров вкомпилирована в оба DataGrid-пакета);
+  порядок релиза не важен.
 
 Одноразовая настройка NuGet: trusted-publishing политика на каждый пакет, привязанная к
 `titeha/WPF-Controls` и соответствующему workflow-файлу; repo-переменная `NUGET_USER`.

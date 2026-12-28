@@ -48,8 +48,10 @@
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
   </ItemGroup>
 
+  <!-- Общая логика фильтров: исходники src/DataGrid.Core компилируются прямо в эту сборку
+       (shared-source с WPF-пакетом). Пакет самодостаточен, зависимость от core не нужна. -->
   <ItemGroup>
-    <ProjectReference Include="..\DataGrid.Core\DataGrid.Core.csproj" />
+    <Compile Include="..\DataGrid.Core\*.cs" Link="Core\%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- MinVer — только на этапе сборки: в зависимости пакета НЕ попадает. -->
