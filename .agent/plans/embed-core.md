@@ -1,6 +1,6 @@
 # План: встроить DataGrid.Core в оба UI-пакета (без отдельного пакета)
 
-Статус: in_progress. Авторизация: запрос пользователя «чтобы ядро было вкомпилено… отдельного пакета не формировать».
+Статус: complete. Авторизация: запрос пользователя «чтобы ядро было вкомпилено… отдельного пакета не формировать».
 Решение архитектора: shared-source (Compile Include Link), НЕ ILMerge и НЕ общий DLL в двух пакетах.
 Ветка main (9adb4a3). Типы не публиковались в отдельном пакете (тегов нет) — откат дешёвый.
 
@@ -34,4 +34,7 @@
   pack: Ti-Soft.DataGridEx deps=пусто, Ti-Soft.Avalonia.DataGridEx deps=Avalonia 12.1.2+DataGrid 12.1.2
   (core отсутствует); ColumnFilterState присутствует в обеих dll; строк TypeForwardedTo/DataGridEx.Core
   в DataGridEx.dll нет (findstr exit=1).
-- E6: in_progress — коммит+пуш.
+- E6: **done** — коммит 3347913 на main, запушен в GitHub и GitFlic (9adb4a3..3347913,
+  artifacts/push-embed.txt), дерево чистое. release-prep.md обновлён (core-политика/тег не нужны).
+
+Статус: **complete**.
