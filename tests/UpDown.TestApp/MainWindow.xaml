@@ -1,0 +1,31 @@
+<Window x:Class="UpDownTestApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ud="clr-namespace:UpDown;assembly=UpDown"
+        Title="UpDown — тестер" Height="380" Width="440">
+    <StackPanel Margin="16">
+        <TextBlock Text="Обычный: 0..100, шаг 1" FontWeight="Bold"/>
+        <ud:UpDown x:Name="Basic" Minimum="0" Maximum="100" Increment="1" Value="42"
+                   Width="120" HorizontalAlignment="Left" Margin="0,2,0,2"/>
+        <TextBlock Foreground="Gray">
+            <Run Text="Value="/><Run Text="{Binding Value, ElementName=Basic, Mode=OneWay}"/>
+        </TextBlock>
+
+        <TextBlock Text="Большой диапазон: 0..1048576, шаг 1024" FontWeight="Bold" Margin="0,12,0,0"/>
+        <ud:UpDown x:Name="Big" Minimum="0" Maximum="1048576" Increment="1024" Value="8192"
+                   Width="120" HorizontalAlignment="Left" Margin="0,2,0,2"/>
+        <TextBlock Foreground="Gray">
+            <Run Text="Value="/><Run Text="{Binding Value, ElementName=Big, Mode=OneWay}"/>
+        </TextBlock>
+
+        <TextBlock Text="С дробями: -10..10, шаг 0.5" FontWeight="Bold" Margin="0,12,0,0"/>
+        <ud:UpDown x:Name="Dec" Minimum="-10" Maximum="10" Increment="0.5" Value="1.5"
+                   Width="120" HorizontalAlignment="Left" Margin="0,2,0,2"/>
+        <TextBlock Foreground="Gray">
+            <Run Text="Value="/><Run Text="{Binding Value, ElementName=Dec, Mode=OneWay}"/>
+        </TextBlock>
+
+        <TextBlock Text="Проверьте: кнопки и стрелки вверх/вниз, ввод текста + Enter, ограничение диапазона."
+                   Foreground="Gray" Margin="0,16,0,0" TextWrapping="Wrap"/>
+    </StackPanel>
+</Window>

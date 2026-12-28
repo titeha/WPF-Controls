@@ -1,0 +1,53 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>UpDown</RootNamespace>
+    <AssemblyName>UpDown</AssemblyName>
+    <!-- XML-документация для IntelliSense у потребителя. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- CS1591: не требуем XML-док у каждого public-члена. -->
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet-пакет: Ti-Soft.UpDown -->
+  <PropertyGroup>
+    <PackageId>Ti-Soft.UpDown</PackageId>
+    <!-- Версия из git-тега MinVer (тег updown/v0.1.0 → пакет 0.1.0; между тегами — pre-release).
+         Монорепо многопакетное — свой префикс тега (как maskededit/v, datagridex/v). -->
+    <MinVerTagPrefix>updown/v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <Authors>Artemy Sobolev</Authors>
+    <Company>Ti-Soft</Company>
+    <Product>UpDown</Product>
+    <Description>Числовой spinner для WPF в духе WinForms NumericUpDown: поле ввода и кнопка справа, разделённая пополам, со стрелками вверх/вниз. Значение удерживается в диапазоне Minimum/Maximum с шагом Increment, поддержка двусторонней привязки. Без платных зависимостей.</Description>
+    <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>wpf;updown;numeric;spinner;numericupdown;input;ti-soft</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/titeha/WPF-Controls</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/titeha/WPF-Controls</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="UpDown.Tests" />
+  </ItemGroup>
+
+  <!-- MinVer — только на этапе сборки (PrivateAssets=all): в зависимости пакета НЕ попадает. -->
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>
