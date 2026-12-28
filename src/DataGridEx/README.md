@@ -37,20 +37,6 @@ dotnet test
 
 Артефакты — в `artifacts/` на уровне решения.
 
-## Репозитории (dual-push)
-
-Один `origin` с двумя `pushurl` (как в LLMScanHelper): `git push origin` шлёт в оба:
-- GitFlic: `git@gitflic.ru:titeha/datagridex.git`
-- GitHub: `git@github.com:titeha/DataGridEx.git`
-
-Обе площадки и локальный репозиторий — **SHA-1** (GitFlic на JGit не поддерживает SHA-256).
-Восстановление настройки:
-```bash
-git remote add origin git@github.com:titeha/DataGridEx.git
-git remote set-url --push --add origin git@gitflic.ru:titeha/datagridex.git
-git remote set-url --push --add origin git@github.com:titeha/DataGridEx.git
-```
-
 ## CI/CD и публикация NuGet
 
 Как в LzmaSharp: MinVer (версия из git-тега), префикс пакета `Ti-Soft.DataGridEx`.

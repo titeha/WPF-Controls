@@ -4,8 +4,7 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 Одно решение — несколько **независимых NuGet-пакетов**
 (потребитель тянет только нужное, без связанного версионирования).
 
-Репозитории: [GitHub](https://github.com/titeha/WPF-Controls) · [GitFlic](https://gitflic.ru/titeha/wpf-controls).
-`git push origin` шлёт в оба (dual-push).
+Репозиторий: [GitHub](https://github.com/titeha/WPF-Controls).
 
 ## Состав
 | Проект | Пакет | Тег публикации |
