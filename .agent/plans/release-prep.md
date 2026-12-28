@@ -67,3 +67,42 @@ avaloniadatagridex/v0.1.0, markdown/v0.1.0, updown/v0.1.0 (порядок не �
 ИЗМЕНЕНИЕ АРХИТЕКТУРЫ (embed-core.md): DataGrid.Core вкомпилирован в оба UI-пакета (shared-source),
 отдельный пакет Ti-Soft.DataGrid.Core НЕ публикуется; publish-datagridcore.yml удалён;
 политика и тег datagridcore больше не нужны; TypeForwardedTo удалён (совместимость с 0.6.x).
+
+## Публикация (2026-12-28, пользователь подтвердил политики NuGet)
+- Теги на 6f0d16d: datagridex/v0.7.0, maskededit/v0.1.1, avaloniadatagridex/v0.1.0,
+  markdown/v0.1.0, updown/v0.1.0 (аннотированные; MinVer проверен локально: 0.7.0/0.1.0).
+- ИНЦИДЕНТ: первый пуш 5 тегов ОДНИМ push не запустил workflow (лимит GitHub: >3 тегов за пуш
+  не триггерят). Лечение: delete+re-push каждого тега отдельно — сработало.
+- markdown/v0.1.0: workflow завершён 17:06 UTC, GitHub Release создан ботом, 5 ассетов
+  (nupkg/snupkg/bom.json). NuGet-индексация нового ID на момент проверки ещё не завершилась (404).
+- Остальные 4 тега перепушены по одному; ВСЕ 5 publish-workflow подтверждены зелёными
+  (напр. Publish DataGridEx #6, commit 6f0d16d, completed successfully, 2m39s — свежая страница
+  workflow с cache-buster). GitHub Releases созданы ботом, ассеты проверены:
+  Ti-Soft.DataGridEx.0.7.0.nupkg (39.1KB), Ti-Soft.Markdown.0.1.0.nupkg (28.8KB) + snupkg + bom.json
+  (версии корректные, MinVer сработал).
+- NUGET СТАТУС: шаг «Push to NuGet» прошёл (workflow зелёный ⇒ push принят, 202 Accepted),
+  НО в публичном индексе flatcontainer пакеты не появились за ~40+ мин (все 5 ID проверены
+  многократно). Каталог NuGet активен в окне 17:06–17:17 (другие пакеты обрабатываются) ⇒
+  не глобальный сбой. Вероятно асинхронная валидация/индексация или hold (3 новых ID + только что
+  созданные trusted-publishing политики). Точный статус виден только в аккаунте NuGet пользователя
+  (Account → Packages: Validating/Failed validation/Pending) и в письмах NuGet; полные логи
+  Actions — после sign-in. Из этой сессии аккаунт NuGet/логи не видны (API GitHub rate-limit).
+- УРОК на будущие релизы: пушить теги по одному (или ≤3 за пуш); мониторить через api.nuget.org
+  flatcontainer и releases.atom/expanded_assets (живые), HTML Actions кэшируется fetch-инструментом
+  (обход — уникальный query).
+
+## ПАУЗА / чекпоинт (согласовано с пользователем 2026-12-28)
+Пользователь: «Пуши в NuGet ушли. По почте пока ничего не приходило… Не придёт до завтра — будем разбираться».
+- Дополнение перед закрытием сессии: по запросу пользователя убраны упоминания GitFlic из README
+  (корневой + секция dual-push в DataGridEx README); коммит 90ce63b запушен. Git remote НЕ менялся.
+- Состояние: main = 90ce63b (GitHub+GitFlic), дерево чистое; теги v0.7.0/v0.1.1/v0.1.0×3 на месте
+  (теги на 6f0d16d — README-коммит после тегов, на публикацию не влияет);
+  5 publish-workflow зелёные, релизы с ассетами созданы; листинг NuGet НЕ подтверждён
+  (flatcontainer без новых версий на момент паузы; писем пользователю нет).
+- ТОЧКА ВОЗОБНОВЛЕНИЯ (завтра): 1) проверить индексы
+  api.nuget.org/v3-flatcontainer/{ti-soft.datagridex,ti-soft.markdown,ti-soft.updown,ti-soft.avalonia.datagridex,ti-soft.maskededit}/index.json
+  (ожидаем 0.7.0 / 0.1.0 / 0.1.0 / 0.1.0 / 0.1.1); 2) спросить пользователя про статус
+  Account→Packages на nuget.org и письма; 3) если пакетов нет/Failed validation — открыть лог шага
+  «Push to NuGet» соответствующего run (пользователь под sign-in) и разобрать причину;
+  при необходимости delete+re-push тега по одному (команды в artifacts/retag*.txt).
+- Не делать без подтверждения: повторные пуши тегов, правки workflow, новые коммиты.
