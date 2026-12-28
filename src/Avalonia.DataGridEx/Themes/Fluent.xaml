@@ -1,0 +1,215 @@
+<!--
+    Ti-Soft.Avalonia.DataGridEx — стандартные темы контрола.
+    Подключать ПОСЛЕ avares://Avalonia.Controls.DataGrid/Themes/Fluent.xaml.
+    Шаблон DataGridEx скопирован из Avalonia.Controls.DataGrid (Themes/Fluent.xaml, MIT,
+    .NET Foundation / AvaloniaUI) и расширен строкой футера между строками и горизонтальным
+    скроллом (как в WPF-версии Ti-Soft.DataGridEx). Изменения: Copyright (c) 2026 Ti-Soft, MIT.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:TiSoft.Avalonia.Controls"
+        xmlns:core="using:DataGridEx">
+  <Styles.Resources>
+    <ResourceDictionary>
+
+      <!-- Пустой шаблон футера: ContentPresenter не должен показывать сам грид как контент. -->
+      <DataTemplate x:Key="DataGridExEmptyFooterTemplate">
+        <Panel />
+      </DataTemplate>
+
+      <!-- Ячейка футера: стилизация штатными свойствами Control + выделение IsHighlighted. -->
+      <ControlTheme x:Key="{x:Type local:DataGridFooterCell}" TargetType="local:DataGridFooterCell">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+              <Grid>
+                <ContentPresenter Margin="{TemplateBinding Padding}"
+                                  HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                  VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+                <Rectangle HorizontalAlignment="Right" Width="1"
+                           Fill="{TemplateBinding SeparatorBrush}" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+        <Style Selector="^[IsHighlighted=True]">
+          <Setter Property="Background" Value="{DynamicResource SystemAccentColor}" />
+          <Setter Property="Foreground" Value="{DynamicResource SystemControlForegroundChromeWhiteBrush}" />
+        </Style>
+      </ControlTheme>
+
+      <!-- Презентер футера: лента ячеек, ItemsPanel = DataGridFooterPanel (задан в коде). -->
+      <ControlTheme x:Key="{x:Type local:DataGridFooterPresenter}" TargetType="local:DataGridFooterPresenter"
+                    BasedOn="{StaticResource {x:Type ItemsControl}}">
+        <Setter Property="ClipToBounds" Value="True" />
+      </ControlTheme>
+
+      <!-- Заголовок колонки с фильтром: контент + кнопка с Flyout; Simple — строка под заголовком.
+           DataContext контрола = ColumnFilterState (задаётся в коде), контент Flyout биндится напрямую. -->
+      <ControlTheme x:Key="{x:Type local:FilterHeader}" TargetType="local:FilterHeader">
+        <Setter Property="Template">
+          <ControlTemplate x:DataType="core:ColumnFilterState">
+            <Grid RowDefinitions="Auto,Auto">
+              <Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+                <ContentPresenter Content="{TemplateBinding OriginalContent}"
+                                  ContentTemplate="{TemplateBinding OriginalTemplate}"
+                                  VerticalAlignment="Center" />
+                <Button Name="PART_FilterButton" Grid.Column="1" Width="18" Height="18"
+                        Padding="0" Margin="2,0,2,0" VerticalAlignment="Center" Focusable="False"
+                        Background="Transparent" BorderBrush="Gray" BorderThickness="1" CornerRadius="2"
+                        ToolTip.Tip="Фильтр">
+                  <Path Data="M0,0 L8,0 L4,5 Z" Fill="Gray" Stretch="Uniform"
+                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Button.Flyout>
+                    <Flyout Placement="BottomEdgeAlignedLeft">
+                      <StackPanel Width="240" x:DataType="core:ColumnFilterState">
+                        <TextBox Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                 Margin="0,0,0,4" PlaceholderText="Поиск" />
+                        <StackPanel Name="PART_DateRange" Orientation="Horizontal" Margin="0,0,0,4" IsVisible="False">
+                          <DatePicker SelectedDate="{Binding DateFrom, Mode=TwoWay}" Width="116" Margin="0,0,4,0" />
+                          <DatePicker SelectedDate="{Binding DateTo, Mode=TwoWay}" Width="116" />
+                        </StackPanel>
+                        <TextBlock Name="PART_FilterHint" FontSize="10" TextWrapping="Wrap"
+                                   Foreground="Gray" Margin="0,0,0,4" />
+                        <CheckBox Content="Выбрать все" IsThreeState="True" Margin="0,0,0,2"
+                                  IsChecked="{Binding IsAllSelected, Mode=OneWay}"
+                                  Command="{Binding ToggleAllCommand}" />
+                        <ListBox ItemsSource="{Binding Values}" MaxHeight="200" Margin="0,0,0,4">
+                          <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="core:FilterValueItem">
+                              <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Content="{Binding Display}" />
+                            </DataTemplate>
+                          </ListBox.ItemTemplate>
+                        </ListBox>
+                        <Button Content="Очистить" Command="{Binding ClearFilterCommand}"
+                                Padding="6,2" HorizontalAlignment="Left" />
+                      </StackPanel>
+                    </Flyout>
+                  </Button.Flyout>
+                </Button>
+              </Grid>
+              <TextBox Name="PART_SimpleFilter" Grid.Row="1" Margin="2,1" Padding="2,1" IsVisible="False"
+                       Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+            </Grid>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+      <!-- DataGridEx: стандартные свойства DataGrid + шаблон с футером. -->
+      <ControlTheme x:Key="{x:Type local:DataGridEx}" TargetType="local:DataGridEx"
+                    BasedOn="{StaticResource {x:Type DataGrid}}">
+        <Setter Property="Template">
+          <ControlTemplate>
+            <Border x:Name="DataGridBorder"
+                    Background="{TemplateBinding Background}"
+                    BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}"
+                    CornerRadius="{TemplateBinding CornerRadius}">
+              <Grid ColumnDefinitions="Auto,*,Auto"
+                    RowDefinitions="Auto,*,Auto,Auto"
+                    ClipToBounds="True">
+                <DataGridColumnHeader Name="PART_TopLeftCornerHeader"
+                                      Theme="{StaticResource DataGridTopLeftColumnHeader}" />
+                <DataGridColumnHeadersPresenter Name="PART_ColumnHeadersPresenter"
+                                                Grid.Column="1"
+                                                Grid.Row="0" Grid.ColumnSpan="2" />
+                <Rectangle Name="PART_ColumnHeadersAndRowsSeparator"
+                           Grid.Row="0" Grid.ColumnSpan="3" Grid.Column="0"
+                           VerticalAlignment="Bottom"
+                           Height="1"
+                           Fill="{DynamicResource DataGridGridLinesBrush}" />
+
+                <DataGridRowsPresenter Name="PART_RowsPresenter"
+                                       Grid.Row="1"
+                                       Grid.Column="0"
+                                       ScrollViewer.IsScrollInertiaEnabled="{TemplateBinding IsScrollInertiaEnabled}">
+                  <DataGridRowsPresenter.GestureRecognizers>
+                    <ScrollGestureRecognizer CanHorizontallyScroll="True"
+                                             CanVerticallyScroll="True"
+                                             IsScrollInertiaEnabled="{Binding (ScrollViewer.IsScrollInertiaEnabled), ElementName=PART_RowsPresenter}" />
+                  </DataGridRowsPresenter.GestureRecognizers>
+                </DataGridRowsPresenter>
+
+                <!-- Футер: левый угол + лента ячеек + свободный шаблон (между строками и h-scroll).
+                     Фон непрозрачный: презентер строк заходит под футер (RowSpan=2). -->
+                <Border Grid.Row="2" Grid.Column="0"
+                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                        IsVisible="{TemplateBinding IsFooterVisible}" />
+                <Border Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2"
+                        Background="{DynamicResource SystemControlBackgroundAltHighBrush}"
+                        IsVisible="{TemplateBinding IsFooterVisible}">
+                  <Panel>
+                    <local:DataGridFooterPresenter Name="PART_FooterPresenter"
+                                                   HorizontalOffset="{Binding #PART_HorizontalScrollbar.Value}"
+                                                   IsVisible="{TemplateBinding IsFooterVisible}"
+                                                   ItemsSource="{Binding FooterCells, RelativeSource={RelativeSource TemplatedParent}}" />
+                    <ContentPresenter Content="{Binding $parent[local:DataGridEx]}"
+                                      ContentTemplate="{Binding FooterTemplate, RelativeSource={RelativeSource TemplatedParent}, TargetNullValue={StaticResource DataGridExEmptyFooterTemplate}}" />
+                  </Panel>
+                </Border>
+
+                <Rectangle Name="PART_BottomRightCorner"
+                           Fill="{DynamicResource DataGridScrollBarsSeparatorBackground}"
+                           Grid.Column="2"
+                           Grid.Row="3" />
+                <ScrollBar Name="PART_VerticalScrollbar"
+                           AllowAutoHide="{Binding Path=(ScrollViewer.AllowAutoHide), RelativeSource={RelativeSource TemplatedParent}}"
+                           Orientation="Vertical"
+                           Grid.Column="2"
+                           Grid.Row="1"
+                           Width="{DynamicResource ScrollBarSize}" />
+
+                <Grid Grid.Column="1"
+                      Grid.Row="3"
+                      ColumnDefinitions="Auto,*">
+                  <Rectangle Name="PART_FrozenColumnScrollBarSpacer" />
+                  <ScrollBar Name="PART_HorizontalScrollbar"
+                             AllowAutoHide="{Binding Path=(ScrollViewer.AllowAutoHide), RelativeSource={RelativeSource TemplatedParent}}"
+                             Grid.Column="1"
+                             Orientation="Horizontal"
+                             Height="{DynamicResource ScrollBarSize}" />
+                </Grid>
+                <Border x:Name="PART_DisabledVisualElement"
+                        Grid.ColumnSpan="3" Grid.Column="0"
+                        Grid.Row="0" Grid.RowSpan="4"
+                        IsHitTestVisible="False"
+                        HorizontalAlignment="Stretch"
+                        VerticalAlignment="Stretch"
+                        CornerRadius="2"
+                        Background="{DynamicResource DataGridDisabledVisualElementBackground}"
+                        IsVisible="{Binding !$parent[DataGrid].IsEnabled}" />
+              </Grid>
+            </Border>
+          </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty-columns">
+          <Style Selector="^ /template/ DataGridColumnHeader#PART_TopLeftCornerHeader">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="^ /template/ DataGridColumnHeadersPresenter#PART_ColumnHeadersPresenter">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+          <Style Selector="^ /template/ Rectangle#PART_ColumnHeadersAndRowsSeparator">
+            <Setter Property="IsVisible" Value="False" />
+          </Style>
+        </Style>
+        <Style Selector="^ /template/ DataGridRowsPresenter#PART_RowsPresenter">
+          <Setter Property="Grid.RowSpan" Value="2" />
+          <Setter Property="Grid.ColumnSpan" Value="3" />
+        </Style>
+      </ControlTheme>
+
+    </ResourceDictionary>
+  </Styles.Resources>
+</Styles>

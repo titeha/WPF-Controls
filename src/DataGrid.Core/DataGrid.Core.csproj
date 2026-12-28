@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>DataGridEx</RootNamespace>
+    <AssemblyName>DataGridEx.Core</AssemblyName>
+    <!-- XML-документация для IntelliSense у потребителя. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet-пакет: Ti-Soft.DataGrid.Core (общая логика фильтров для WPF/Avalonia-портов) -->
+  <PropertyGroup>
+    <PackageId>Ti-Soft.DataGrid.Core</PackageId>
+    <MinVerTagPrefix>datagridcore/v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <Authors>Artemy Sobolev</Authors>
+    <Company>Ti-Soft</Company>
+    <Product>DataGrid.Core</Product>
+    <Description>Общая UI-agnostic логика колоночных фильтров DataGrid (FilterLogic, FilterKind, ColumnFilterState). Используется пакетами Ti-Soft.DataGridEx (WPF) и Ti-Soft.Avalonia.DataGridEx.</Description>
+    <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>datagrid;filter;controls;ti-soft</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/titeha/WPF-Controls</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/titeha/WPF-Controls</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="DataGridEx.Tests" />
+  </ItemGroup>
+
+  <!-- MinVer — только на этапе сборки: в зависимости пакета НЕ попадает. -->
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

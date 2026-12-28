@@ -1,0 +1,34 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:AvaloniaDataGridExTestApp"
+        xmlns:ctl="using:TiSoft.Avalonia.Controls"
+        x:Class="AvaloniaDataGridExTestApp.MainWindow"
+        x:DataType="local:TestViewModel"
+        Title="Ti-Soft Avalonia DataGridEx — тестер" Width="1100" Height="700">
+  <DockPanel Margin="8">
+    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,8" TextWrapping="Wrap"
+               Text="DataGridEx (Avalonia): футер (лента ячеек, синхронная с колонками, объединение столбцов) и колоночные фильтры."/>
+    <ctl:DataGridEx Name="Grid" ItemsSource="{Binding Rows}"
+                    AutoGenerateColumns="False" IsReadOnly="True"
+                    CanUserReorderColumns="True" CanUserResizeColumns="True"
+                    GridLinesVisibility="All" BorderThickness="1" BorderBrush="Gray">
+      <ctl:DataGridEx.Columns>
+        <DataGridTextColumn Header="Код" Binding="{Binding Code}" Width="70"/>
+        <DataGridTextColumn Header="Наименование" Binding="{Binding Name}" Width="2*" ctl:DataGridFilter.Kind="String"/>
+        <DataGridTextColumn Header="Категория" Binding="{Binding Category}" Width="*" ctl:DataGridFilter.Kind="String"/>
+        <DataGridTextColumn Header="Цена" Binding="{Binding Price, StringFormat={}{0:N2}}" Width="90" ctl:DataGridFilter.Kind="Number"/>
+        <DataGridTextColumn Header="Кол-во" Binding="{Binding Quantity}" Width="70" ctl:DataGridFilter.Kind="Number"/>
+        <DataGridTextColumn Header="Сумма" Binding="{Binding Sum, StringFormat={}{0:N2}}" Width="110"/>
+        <DataGridTextColumn Header="Дата" Binding="{Binding Date, StringFormat={}{0:dd.MM.yyyy}}" Width="90" ctl:DataGridFilter.Kind="Date"/>
+        <DataGridTextColumn Header="Комментарий" Binding="{Binding Comment}" Width="*" ctl:DataGridFilter.Kind="Simple"/>
+      </ctl:DataGridEx.Columns>
+      <ctl:DataGridEx.FooterCells>
+        <ctl:DataGridFooterCell ColumnIndex="0" ColumnSpan="5" Content="Итого:" FontWeight="Bold"/>
+        <ctl:DataGridFooterCell ColumnIndex="5" Content="{Binding TotalSum, StringFormat={}{0:N2}}"
+                                FontWeight="Bold" HorizontalContentAlignment="Right"/>
+        <ctl:DataGridFooterCell ColumnIndex="6" ColumnSpan="2"
+                                Content="{Binding TotalCount, StringFormat={}Позиций: {0}}"/>
+      </ctl:DataGridEx.FooterCells>
+    </ctl:DataGridEx>
+  </DockPanel>
+</Window>

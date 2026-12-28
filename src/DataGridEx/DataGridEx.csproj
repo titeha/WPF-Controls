@@ -43,6 +43,11 @@
     <InternalsVisibleTo Include="DataGridEx.Tests" />
   </ItemGroup>
 
+  <!-- Общая логика фильтров (UI-agnostic); типы проброшены через TypeForwardedTo в AssemblyInfo.cs. -->
+  <ItemGroup>
+    <ProjectReference Include="..\DataGrid.Core\DataGrid.Core.csproj" />
+  </ItemGroup>
+
   <!-- MinVer — только на этапе сборки: в зависимости пакета НЕ попадает. -->
   <ItemGroup>
     <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
