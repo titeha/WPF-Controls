@@ -26,3 +26,6 @@ upstream/
 .agent/**/*.tmp
 .agent/**/*.bak
 .agent/**/*~
+
+# локальные данные Serena
+/.serena/

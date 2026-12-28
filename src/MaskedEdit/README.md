@@ -37,3 +37,7 @@ dotnet build
 dotnet test
 ```
 Артефакты — в `artifacts/` (см. `Directory.Build.props`).
+
+## Лицензия
+
+MIT — см. LICENSE в корне репозитория.
