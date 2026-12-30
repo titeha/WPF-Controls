@@ -13,11 +13,12 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 | `src/MaskedEdit` | `Ti-Soft.MaskedEdit` (WPF) | `maskededit/vX.Y.Z` |
 | `src/DataGrid.Core` | общие исходники фильтров (вкомпилированы в оба DataGrid-пакета, не пакет) | — |
 | `src/Avalonia.DataGridEx` | `Ti-Soft.Avalonia.DataGridEx` (Avalonia) | `avaloniadatagridex/vX.Y.Z` |
+| `src/Avalonia.Markdown` | `Ti-Soft.Avalonia.Markdown` (Avalonia) | `avaloniamarkdown/vX.Y.Z` |
 | `src/Markdown.Core` | `Ti-Soft.Markdown` | `markdown/vX.Y.Z` |
 | `src/UpDown` | `Ti-Soft.UpDown` | `updown/vX.Y.Z` |
 
 Тесты и тестеры: `tests/DataGridEx.*`, `tests/MaskedEdit.*`, `tests/Avalonia.DataGridEx.*`,
-`tests/Markdown.Core.Tests`, `tests/UpDown.*`.
+`tests/Markdown.Core.Tests`, `tests/UpDown.*`, `tests/Avalonia.Markdown.*`.
 
 Avalonia-порт: футер + колоночные фильтры (MaskedTextBox в Avalonia встроенный — MaskedEdit не портируется).
 `Ti-Soft.Markdown` — кроссплатформенный парсер (net10.0), `Ti-Soft.UpDown` — WPF-контрол.
@@ -27,7 +28,8 @@ Avalonia-порт: футер + колоночные фильтры (MaskedTextB
 - `ci.yml` — сборка + тесты всех контролов (windows-latest) и кроссплатформенной части
   core+Avalonia (ubuntu-latest) на пуш/PR.
 - `publish-datagridex.yml` / `publish-maskededit.yml` /
-  `publish-avalonia-datagridex.yml` / `publish-markdown.yml` / `publish-updown.yml` —
+  `publish-avalonia-datagridex.yml` / `publish-avalonia-markdown.yml` / `publish-markdown.yml` /
+  `publish-updown.yml` —
   публикация **по тегу** своего пакета:
   тесты → pack → SBOM → NuGet trusted publishing (OIDC) → GitHub Release.
 - Версия из тега (MinVer, per-package префикс). Между тегами — pre-release.

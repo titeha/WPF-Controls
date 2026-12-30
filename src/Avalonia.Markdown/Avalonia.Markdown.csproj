@@ -1,0 +1,67 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>TiSoft.Avalonia.Controls</RootNamespace>
+    <AssemblyName>TiSoft.Avalonia.Markdown</AssemblyName>
+    <!-- XML-документация для IntelliSense у потребителя. -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
+  </PropertyGroup>
+
+  <!-- NuGet-пакет: Ti-Soft.Avalonia.Markdown -->
+  <PropertyGroup>
+    <PackageId>Ti-Soft.Avalonia.Markdown</PackageId>
+    <MinVerTagPrefix>avaloniamarkdown/v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>0.1</MinVerMinimumMajorMinor>
+    <Authors>Artemy Sobolev</Authors>
+    <Company>Ti-Soft</Company>
+    <Product>Avalonia.Markdown</Product>
+    <Description>Avalonia-контрол MarkdownView — рендеринг Markdown (заголовки, абзацы, списки с задачами, код, цитаты, разделители, картинки, таблицы, инлайн-форматирование и ссылки) поверх встроенного парсера Ti-Soft.Markdown. Кроссплатформенный.</Description>
+    <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <PackageTags>avalonia;markdown;controls;ti-soft</PackageTags>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageProjectUrl>https://github.com/titeha/WPF-Controls</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/titeha/WPF-Controls</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageRequireLicenseAcceptance>false</PackageRequireLicenseAcceptance>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="\" />
+  </ItemGroup>
+
+  <!-- Тема контрола — встроенный Avalonia-ресурс (avares://TiSoft.Avalonia.Markdown/...). -->
+  <ItemGroup>
+    <AvaloniaResource Include="Themes\Fluent.xaml" />
+  </ItemGroup>
+
+  <!-- Парсер Ti-Soft.Markdown — shared-source embed: исходники src/Markdown.Core компилируются
+       прямо в эту сборку (образец .agent/plans/embed-core.md). Пакет самодостаточен,
+       зависимость от Ti-Soft.Markdown нет (net10 TFM парсера несовместим с net8). -->
+  <ItemGroup>
+    <Compile Include="..\Markdown.Core\*.cs" Link="Markdown.Core\%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- Версии Avalonia должны совпадать (требование docs Avalonia). -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.2" />
+  </ItemGroup>
+
+  <!-- Доступ к внутренним типам (OpenUrlCommand) из headless-тестов. Имя сборки тестов — по умолчанию из имени csproj. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Avalonia.Markdown.Tests" />
+  </ItemGroup>
+
+  <!-- MinVer — только на этапе сборки: в зависимости пакета НЕ попадает. -->
+  <ItemGroup>
+    <PackageReference Include="MinVer" Version="6.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,80 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ctl="using:TiSoft.Avalonia.Controls"
+        x:Class="AvaloniaMarkdownTestApp.MainWindow"
+        Title="Ti-Soft Avalonia MarkdownView — тестер" Width="1000" Height="750">
+  <DockPanel Margin="12">
+    <TextBlock DockPanel.Dock="Top" Margin="0,0,0,12" TextWrapping="Wrap"
+               FontSize="16" FontWeight="Bold"
+               Text="MarkdownView (Avalonia): заголовки, списки, форматирование, ссылки, код, цитаты, изображения и таблицы."/>
+    <ctl:MarkdownView>
+      <ctl:MarkdownView.Markdown>
+        <x:String xml:space="preserve">
+# Ti-Soft Avalonia Markdown
+
+Привет! Это **тестовый** документ _для проверки_ ~~рендеринга~~ контрола `MarkdownView`.
+
+## Возможности
+
+### Форматирование текста
+
+- Жирный текст и *курсив* и ~~зачёрканный~~.
+- Код в строке: `Console.WriteLine("Hello")`.
+
+### Списки
+
+1. Первый пункт
+2. Второй пункт
+3. Третий пункт
+
+- Элемент списка А
+- Элемент списка Б
+  - Вложенный элемент
+    - Ещё один вложенный
+
+### Задачи
+
+- [x] Собрать пакет
+- [x] Написать headless-тесты
+- [ ] Отправить в NuGet
+
+### Цитата
+
+> Цитата в одну строку.
+>
+> Вторая строка цитаты с **жирным** текстом.
+
+### Блок кода
+
+```csharp
+public class Sample
+{
+    public int Value { get; set; }
+    public string Name => $"Значение: {Value}";
+}
+```
+
+### Ссылки и изображения
+
+См. [документацию Avalonia](https://avaloniaui.net).
+
+![Логотип Avalonia](https://avaloniaui.net/media/logo/avalonia-logo-square-color.png)
+
+---
+
+### Таблица
+
+| Инструмент   | Язык    | Назначение          |
+|--------------|---------|---------------------|
+| Pi           | C#      | Хэрн-агент          |
+| Serena       | C#/TS   | Навигация по коду    |
+| dotnet       | CLI     | Управление проектами |
+
+---
+
+*Готово. Всё работает!*
+        </x:String>
+      </ctl:MarkdownView.Markdown>
+    </ctl:MarkdownView>
+  </DockPanel>
+</Window>

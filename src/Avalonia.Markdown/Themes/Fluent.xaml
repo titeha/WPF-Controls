@@ -1,0 +1,29 @@
+<!--
+    Ti-Soft.Avalonia.Markdown — тема контрола MarkdownView.
+    Подключать ПОСЛЕ FluentTheme (и базовой темы приложения). ControlTheme с x:Key — только внутри
+    Styles.Resources (требование XAML Avalonia 12). Рендерер кладёт блоки в PART_Content — вертикальный
+    StackPanel; прокрутка длинного доверена ScrollViewer.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:TiSoft.Avalonia.Controls">
+  <Styles.Resources>
+    <ResourceDictionary>
+
+      <!-- MarkdownView: прокручиваемый контейнер содержимого. -->
+      <ControlTheme x:Key="{x:Type local:MarkdownView}" TargetType="local:MarkdownView">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Template">
+          <ControlTemplate>
+            <ScrollViewer VerticalContentAlignment="Stretch">
+              <StackPanel x:Name="PART_Content"
+                          VerticalAlignment="Top"
+                          HorizontalAlignment="Stretch" />
+            </ScrollViewer>
+          </ControlTemplate>
+        </Setter>
+      </ControlTheme>
+
+    </ResourceDictionary>
+  </Styles.Resources>
+</Styles>

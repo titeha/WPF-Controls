@@ -37,7 +37,7 @@ jobs:
           path: TestResults/
           retention-days: 14
 
-  # Кроссплатформенная часть: Ti-Soft.DataGrid.Core + Ti-Soft.Avalonia.DataGridEx.
+  # Кроссплатформенная часть: Ti-Soft.Avalonia.DataGridEx + Ti-Soft.Avalonia.Markdown.
   # WPF-проекты на linux не собираются — джоб ограничивает subset.
   build-test-linux:
     runs-on: ubuntu-latest
@@ -53,8 +53,11 @@ jobs:
       - name: Build Avalonia tester (Release)
         run: dotnet build tests/Avalonia.DataGridEx.TestApp -c Release
 
-      - name: Test core + Avalonia (Release)
+      - name: Test core + Avalonia.DataGridEx (Release)
         run: dotnet test tests/Avalonia.DataGridEx.Tests -c Release --verbosity quiet --logger "trx;LogFileName=results.trx" --results-directory TestResults
+
+      - name: Test Avalonia.Markdown (Release)
+        run: dotnet test tests/Avalonia.Markdown.Tests -c Release --verbosity quiet --logger "trx;LogFileName=results.trx" --results-directory TestResults
 
       - name: Upload TRX
         if: always()
