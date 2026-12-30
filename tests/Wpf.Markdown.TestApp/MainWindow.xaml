@@ -1,0 +1,47 @@
+<Window x:Class="Wpf.Markdown.TestApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="clr-namespace:TiSoft.Wpf.Controls;assembly=TiSoft.Wpf.Markdown"
+        Title="Ti-Soft.Wpf.Markdown — Демо" Height="720" Width="1100"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <Style TargetType="TextBox">
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="AcceptsReturn" Value="True"/>
+            <Setter Property="BorderBrush" Value="#CC9900"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="12">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="16"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Исходный Markdown -->
+        <StackPanel Grid.Column="0">
+            <TextBlock Text="Исходный Markdown" FontWeight="Bold" Margin="0,0,0,6"/>
+            <TextBox x:Name="SourceBox" Text=""/>
+        </StackPanel>
+
+        <!-- Предпросмотр -->
+        <StackPanel Grid.Column="2">
+            <TextBlock Text="Предпросмотр" FontWeight="Bold" Margin="0,0,0,6"/>
+            <Border BorderBrush="#D9B385" BorderThickness="1" CornerRadius="4">
+                <controls:MarkdownView x:Name="Preview" Markdown="" />
+            </Border>
+        </StackPanel>
+
+        <!-- Кнопка обновления -->
+        <Button Grid.Row="1" Grid.ColumnSpan="3" Content="Обновить предпросмотр"
+                Margin="0,10,0,0" Padding="24,8" HorizontalAlignment="Right"
+                Click="OnRender" />
+    </Grid>
+</Window>
