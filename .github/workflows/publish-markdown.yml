@@ -3,14 +3,14 @@ name: Publish Markdown (NuGet)
 # Публикация Ti-Soft.Markdown по тегу markdown/vX.Y.Z. MinVer берёт версию из тега.
 # NuGet trusted publishing (OIDC). Настройка: политика для Ti-Soft.Markdown, привязанная к
 # titeha/WPF-Controls и этому файлу; repo-переменная NUGET_USER.
-# Пакет кроссплатформенный (net10.0) — тесты и pack на ubuntu.
+# В пакет входит WPF-контрол (net8.0-windows, UseWPF) — тесты и pack на windows-latest.
 on:
   push:
     tags: ['markdown/v*']
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    runs-on: windows-latest
     permissions:
       id-token: write
       contents: write
@@ -25,6 +25,9 @@ jobs:
 
       - name: Test (Markdown.Core.Tests)
         run: dotnet test tests/Markdown.Core.Tests/Markdown.Core.Tests.csproj -c Release --verbosity quiet
+
+      - name: Test (Wpf.Markdown.Tests)
+        run: dotnet test tests/Wpf.Markdown.Tests/Wpf.Markdown.Tests.csproj -c Release --verbosity quiet
 
       - name: Pack
         run: dotnet pack src/Markdown.Core/Markdown.Core.csproj -c Release -o out

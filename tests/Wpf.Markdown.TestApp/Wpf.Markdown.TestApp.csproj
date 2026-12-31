@@ -14,7 +14,8 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Wpf.Markdown\Wpf.Markdown.csproj" />
+    <!-- Markdown.Core (net8.0-windows: парсер + WPF-контрол MarkdownView в одной сборке). -->
+    <ProjectReference Include="..\..\src\Markdown.Core\Markdown.Core.csproj" />
   </ItemGroup>
 
 </Project>

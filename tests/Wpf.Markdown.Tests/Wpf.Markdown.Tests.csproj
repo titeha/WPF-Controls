@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <IsPackable>false</IsPackable>
-    <!-- Имя сборки — точно Wpf.Markdown.Tests (по нему работает InternalsVisibleTo в Wpf.Markdown). -->
+    <!-- Имя сборки — точно Wpf.Markdown.Tests (по нему работает InternalsVisibleTo в Markdown.Core для windows-TFM). -->
     <AssemblyName>Wpf.Markdown.Tests</AssemblyName>
   </PropertyGroup>
 
@@ -19,7 +19,8 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\Wpf.Markdown\Wpf.Markdown.csproj" />
+    <!-- Markdown.Core (net8.0-windows TFM подхватится автоматически; WPF-контрол + парсер в одной сборке). -->
+    <ProjectReference Include="..\..\src\Markdown.Core\Markdown.Core.csproj" />
   </ItemGroup>
 
 </Project>

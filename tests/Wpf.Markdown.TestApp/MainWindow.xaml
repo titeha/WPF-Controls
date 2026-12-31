@@ -1,7 +1,7 @@
 <Window x:Class="Wpf.Markdown.TestApp.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:controls="clr-namespace:TiSoft.Wpf.Controls;assembly=TiSoft.Wpf.Markdown"
+        xmlns:controls="clr-namespace:TiSoft.Wpf.Controls;assembly=Markdown.Core"
         Title="Ti-Soft.Wpf.Markdown — Демо" Height="720" Width="1100"
         WindowStartupLocation="CenterScreen">
 

@@ -1,7 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
+    <!-- Multi-target: net10.0 + net8.0 — парсер как был (platform-neutral, ноль зависимостей;
+         net8 добавлен для кроссплатформенных потребителей — бэклог release-prep);
+         net8.0-windows — парсер + WPF-контрол MarkdownView (UseWPF только для этого TFM). -->
+    <TargetFrameworks>net10.0;net8.0;net8.0-windows</TargetFrameworks>
+    <!-- WPF-сборка нужна только для windows-TFM; на neutral-TFM файлы контрола исключены из Compile. -->
+    <UseWPF Condition="'$(TargetFramework)' == 'net8.0-windows'">true</UseWPF>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
@@ -13,7 +18,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 
-  <!-- NuGet-пакет: Ti-Soft.Markdown -->
+  <!-- NuGet-пакет: Ti-Soft.Markdown (старое имя — WPF-контрол теперь внутри этого пакета). -->
   <PropertyGroup>
     <PackageId>Ti-Soft.Markdown</PackageId>
     <!-- Версия из git-тега MinVer (тег markdown/v0.1.0 → пакет 0.1.0; между тегами — pre-release).
@@ -23,9 +28,9 @@
     <Authors>Artemy Sobolev</Authors>
     <Company>Ti-Soft</Company>
     <Product>Markdown</Product>
-    <Description>Лёгкий Markdown-парсер для .NET без внешних зависимостей: блоки (заголовки, абзацы, списки, задачи, цитаты, код, таблицы, картинки, разделители) и инлайн (полужирный, курсив, код, ссылки с title, зачёркивание, автолинки, эскейпы, жёсткие переносы). Статический парсер с ограничением глубины вложенности.</Description>
+    <Description>Лёгкий Markdown-парсер для .NET без внешних зависимостей + WPF-контрол MarkdownView (рендеринг в визуальное дерево, zero-config тема). Блоки (заголовки, абзацы, списки, задачи, цитаты, код, таблицы, картинки, разделители) и инлайн (полужирный, курсив, код, ссылки с title, зачёркивание, автолинки, эскейпы, жёсткие переносы). Парсер — статический с ограничением глубины вложенности; WPF-контрол — нативный Hyperlink и картинки с fallback. Multi-target: net10.0/net8.0 (парсер), net8.0-windows (парсер + WPF).</Description>
     <Copyright>Copyright (c) 2026 Artemy Sobolev (Ti-Soft)</Copyright>
-    <PackageTags>markdown;parser;md;dotnet;gfm;ti-soft</PackageTags>
+    <PackageTags>markdown;parser;wpf;markdownview;dotnet;gfm;ti-soft</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageProjectUrl>https://github.com/titeha/WPF-Controls</PackageProjectUrl>
@@ -36,8 +41,28 @@
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
   </PropertyGroup>
 
+  <!-- WPF-контрол компилируется ТОЛЬКО для net8.0-windows. Для neutral-TFM (net10.0/net8.0)
+       файлы контрола исключены из глобальной глобировки SDK, ниже — обратно включены для windows. -->
+  <ItemGroup>
+    <Compile Remove="Wpf\**\*.cs" />
+    <Page Remove="Wpf\**\*.xaml" />
+    <None Remove="Wpf\**\*" />
+  </ItemGroup>
+
+  <!-- WPF-контрол + тема: только для windows-TFM. Namespace контрола — TiSoft.Wpf.Controls (API не меняется). -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net8.0-windows'">
+    <Compile Include="Wpf\AssemblyInfo.cs" />
+    <Compile Include="Wpf\MarkdownView.cs" />
+    <Compile Include="Wpf\MarkdownRenderer.cs" />
+    <Page Include="Wpf\Themes\Generic.xaml">
+      <LogicalName>themes/generic.baml</LogicalName>
+    </Page>
+  </ItemGroup>
+
   <ItemGroup>
     <InternalsVisibleTo Include="$(MSBuildProjectName).Tests" />
+    <!-- WPF-контрол (MarkdownRenderer) доступен headless-тестам Wpf.Markdown.Tests (net8.0-windows). -->
+    <InternalsVisibleTo Include="Wpf.Markdown.Tests" Condition="'$(TargetFramework)' == 'net8.0-windows'" />
     <None Include="README.md" Pack="true" PackagePath="\" />
   </ItemGroup>
 

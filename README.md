@@ -14,8 +14,7 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 | `src/DataGrid.Core` | общие исходники фильтров (вкомпилированы в оба DataGrid-пакета, не пакет) | — |
 | `src/Avalonia.DataGridEx` | `Ti-Soft.Avalonia.DataGridEx` (Avalonia) | `avaloniadatagridex/vX.Y.Z` |
 | `src/Avalonia.Markdown` | `Ti-Soft.Avalonia.Markdown` (Avalonia) | `avaloniamarkdown/vX.Y.Z` |
-| `src/Markdown.Core` | `Ti-Soft.Markdown` | `markdown/vX.Y.Z` |
-| `src/Wpf.Markdown` | `Ti-Soft.Wpf.Markdown` (WPF) | `wpfmarkdown/vX.Y.Z` |
+| `src/Markdown.Core` | `Ti-Soft.Markdown` (парсер + WPF `MarkdownView`, multi-target) | `markdown/vX.Y.Z` |
 | `src/UpDown` | `Ti-Soft.UpDown` | `updown/vX.Y.Z` |
 
 Тесты и тестеры: `tests/DataGridEx.*`, `tests/MaskedEdit.*`, `tests/Avalonia.DataGridEx.*`,
@@ -23,10 +22,11 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 `tests/Avalonia.Markdown.*`.
 
 Avalonia-порт: футер + колоночные фильтры (MaskedTextBox в Avalonia встроенный — MaskedEdit не портируется).
-`Ti-Soft.Markdown` — кроссплатформенный парсер (net10.0), `Ti-Soft.UpDown` — WPF-контрол.
-Оба Markdown-пакета (`Ti-Soft.Avalonia.Markdown`, `Ti-Soft.Wpf.Markdown`) самодостаточны:
-парсер встроен в сборку. WPF — zero-config (тема из `Generic.xaml` применяется автоматически,
-ручного подключения не нужно), Avalonia — один `StyleInclude` после `FluentTheme`.
+`Ti-Soft.Markdown` — парсер + WPF-контрол `MarkdownView` (multi-target: net10.0/net8.0 — парсер,
+net8.0-windows — парсер + WPF, zero-config тема из `Wpf/Themes/Generic.xaml`); `Ti-Soft.UpDown` —
+WPF-контрол. Markdown-пакеты самодостаточны: парсер встроен в сборку (`Ti-Soft.Markdown` и
+`Ti-Soft.Avalonia.Markdown`). WPF — zero-config (тема применяется автоматически, ручного
+подключения не нужно), Avalonia — один `StyleInclude` после `FluentTheme`.
 Эталонные исходники dotnet/wpf: `upstream/wpf` (sparse clone, в git не входит).
 
 ## CI/CD
@@ -34,7 +34,7 @@ Avalonia-порт: футер + колоночные фильтры (MaskedTextB
   core+Avalonia (ubuntu-latest) на пуш/PR.
 - `publish-datagridex.yml` / `publish-maskededit.yml` /
   `publish-avalonia-datagridex.yml` / `publish-avalonia-markdown.yml` / `publish-markdown.yml` /
-  `publish-wpf-markdown.yml` / `publish-updown.yml` —
+  `publish-updown.yml` —
   публикация **по тегу** своего пакета:
   тесты → pack → SBOM → NuGet trusted publishing (OIDC) → GitHub Release.
 - Версия из тега (MinVer, per-package префикс). Между тегами — pre-release.
