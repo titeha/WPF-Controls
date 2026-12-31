@@ -13,9 +13,31 @@ WPF-контрол `MarkdownView` — рендеринг Markdown в визуа�
 
 ## Применение
 
+### Вариант 1 — синтаксис элементов (Markdown с реальными переносами строк)
+
+```xml
+<Window xmlns:md="clr-namespace:TiSoft.Wpf.Controls;assembly=TiSoft.Wpf.Markdown"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <md:MarkdownView>
+        <md:MarkdownView.Markdown>
+            <sys:String xml:space="preserve"># Привет
+
+Это **жирный**, *куривой* и [ссылка](https://example.com).
+        </sys:String>
+    </md:MarkdownView.Markdown>
+</md:MarkdownView>
+</Window>
+```
+
+Элемент `sys:String xml:space="preserve"` сохраняет переносы строк. Передавать Markdown как
+атрибут (`Markdown="# Привет\n\n..."`) — НЕВЕРНО: в XAML-атрибуте `\n` не является переносом
+строки, парсер получит буквальные `\n` и рендеринг будет сломан.
+
+### Вариант 2 — привязка к свойству VM (MVVM, основной путь)
+
 ```xml
 <Window xmlns:md="clr-namespace:TiSoft.Wpf.Controls;assembly=TiSoft.Wpf.Markdown">
-    <md:MarkdownView Markdown="# Привет\n\nЭто **жирный**, *куривый* и [ссылка](https://example.com)." />
+    <md:MarkdownView Markdown="{Binding MarkdownText}" />
 </Window>
 ```
 
@@ -30,10 +52,14 @@ view.Markdown = markdownText;
 `SetValue`) визуальное дерево перестраивается автоматически. `Refresh()` — принудительная
 перерисовка (например, после асинхронной загрузки картинки).
 
+> Тема оформления подключается АВТОМАТИЧЕСКИ: `ThemeInfo` в `AssemblyInfo` пакета регистрирует
+> встроенную тему из `Themes/Generic.xaml`; дополнительные действия не нужны — контрол корректно
+> выглядит «из коробки».
+
 ## Поддерживается
 
 Заголовки H1–H6, абзацы, маркерные/нумерованные (от StartNumber)/задачные списки с вложенностью,
-инлайн-форматирование (**жирный**, *куривый*, ~~зачёркнутый~~, `код`), ссылки (нативный WPF
+инлайн-форматирование (**жирный**, *куривой*, ~~зачёркнутый~~, `код`), ссылки (нативный WPF
 `Hyperlink` — открывается в браузере), блоки кода, цитаты, разделители, GFM-таблицы (с выравниванием),
 блочные картинки (async-загрузка http(s) с fallback на alt-текст), жёсткие переносы строк.
 

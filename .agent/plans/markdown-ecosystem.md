@@ -9,11 +9,12 @@
 | # | Поток | Артефакт | Статус |
 |---|---|---|---|
 | 1 | Avalonia.Markdown 0.1.0 (контрол+парсер) | `.agent/plans/avalonia-markdown.md`, отчёт task2 | **принято** (ed30e78, 259 тестов) |
-| 2 | WPF.Markdown 0.1.0 (контрол, порт рендерера LLMScanHelper) | бриф task5; отчёт `.agent/report/wpf-markdown-task5-report.md`; фиксы — **task5b** | **принято частично** (cad2c4d): фиксы OnApplyTemplate/H4–H6/тест картинки/README — задание `.agent/plans/avalonia-markdown-task5b-wpf-fixes.md`, запуск пользователем |
+| 2 | WPF.Markdown 0.1.0 (контрол, порт рендерера LLMScanHelper) | task5/task5b; отчёты в `.agent/report/` | **ПРИНЯТО** (ea2dbb9: OnApplyTemplate+fallback, H4–H6, тест картинки, README; 279 тестов sln, 0 runtime-зависимостей) |
+| 2b | WinUI3/MAUI: исследование + порты пробелов | `.agent/plans/winui3-maui-port.md` | исследование done; WinUI3: Markdown/MaskedEdit/DataGridEx — пробелы; MAUI: только DataGridEx; фазы U1–U3/M1 pending (после релиза) |
 | 3 | Релиз ОБЕИХ пакетов (пуш/merge → 2 политики NuGet → теги по одному) | `.agent/plans/avalonia-markdown-task3.md` (ред. 2) | после приёмки потока 2 |
 | 4 | Расширение парсера X1→X4 (инкрементально к CommonMark+GFM) | `.agent/plans/markdown-parser-extension.md` | roadmap готов; старт после релиза |
-| 5 | WinForms: исследование + план создания | `.agent/plans/markdown-platforms.md` | исследование done; **решение пользователя**: AntdUI (готовый, Apache-2.0, GDI) vs свой Ti-Soft.WinForms.Markdown (план готов) |
-| 6 | Android: исследование | `.agent/plans/markdown-platforms.md` | **закрыт**: Markwon (Apache-2.0, нативный TextView, без WebView) — готовое решение есть |
+| 5 | WinForms: исследование + план создания | `.agent/plans/markdown-platforms.md` | **ОТЛОЖЕНО** решением пользователя (есть AntdUI); план (б) на полке |
+| 6 | Android: исследование | `.agent/plans/markdown-platforms.md` | **закрыт**: Markwon; решением пользователя «пока не лезем» |
 | 7 | WSL-проверка Avalonia (опционально до пуша) | `.agent/plans/avalonia-markdown-task4-wsl.md` | опционально; CI проверит на пуш |
 
 ## Приёмка WPF (task5, 2026-12-31, read-only инспекция)
@@ -27,6 +28,30 @@
   (5) полный sln-тест (277) не прогнан — только свои 18; (6) неточности отчёта: планы заявлены
   коммиченными, но не закоммичены; «ссылки без навигации» — навигация есть (не вызывается в тестах).
 - Вердикт: принято частично; после task5b и приёмки — добро на task3 R1.
+
+## Приёмка task5b (2026-12-31, read-only) — ПРИНЯТО
+- ea2dbb9: OnApplyTemplate override + очистка fallback; H4/H5/H6=14/13/12 Bold; тест
+  Image_NonHttp_Url_Use_Fallback_Alt_No_Image (имя в отчёте немного отличается — тест на месте, осмысленный);
+  тест OnApplyTemplate_Moves_Content_From_Fallback_To_Part_Content (production-путь: Window.Show);
+  корневой README; все планы закоммичены; дерево чистое; запрещённые файлы не тронуты.
+- Проверки исполнителя: build Release 0 ошибок (NU1900 offline отдельно); test sln **279**
+  (119+60+22+13+24+21+20); pack: ноль runtime-зависимостей (frameworkReference WPF).
+- Мелочь: опечатка «Шблон» в комментарии — не блокер.
+- Вердикт: WPF-пакет готов к релизу. **Добро на task3 R1.**
+
+## Критерий приёмки «полноценный самодостаточный контрол» (требование пользователя, для ВСЕХ пакетов)
+1. Установка пакета → использование контрола → работает: WPF — zero-config (тема автоматически
+   через ThemeInfo/Generic.xaml); Avalonia — один идиоматический StyleInclude после базовой темы
+   (стандарт платформы, как у Microsoft DataGrid), никаких других действий.
+2. Никаких скрытых пререквизитов: парсер/логика встроены (shared-source), runtime-зависимости
+   минимальны и объявлены; веб-движков нет.
+3. Свойства биндятся ({Binding}/SetValue), перерисовка по смене; null/empty безопасны.
+4. Copy-paste примеры в README РАБОТАЮТ (без литеральных \n в XAML-атрибутах — element-синтаксис
+   или Binding); XML-док для IntelliSense; NuGet README; символы.
+5. Работает в дизайнере/превьюере; ограничения v1 честно задокументированы.
+6. Проверено тестами (структурные + интеграционные), build 0/0.
+Аудит 2026-12-31: контролы соответствуют; README обоих пакетов содержали нерабочие примеры
+(\n в атрибуте) → фикс task5c (`.agent/plans/avalonia-markdown-task5c-readme.md`) ДО релиза.
 
 ## Последовательность
 1. Пользователь запускает исполнителя с **task5** (WPF-контрол) → отчёт → приёмка архитектором.
@@ -47,5 +72,11 @@
   GitHub API rate-limit (мониторинг через API/cache-buster).
 
 ## Next
-Пользователь запускает **task5b** (фиксы WPF) → отчёт → приёмка → task3 R1 (пуш/merge) + 2 политики
-NuGet → R2 (теги по одному).
+1. Пользователь запускает исполнителя: **task5c** (README-фиксы, быстро) → затем **task3 R1**
+   (пуш/merge) + ДВЕ политики NuGet → подтверждение → **task3 R2** (теги по одному, мониторинг).
+2. После релиза: парсер X1 → WinUI3 U1 → U2 → gates U3/M1 (утверждено пользователем).
+
+## Текущий этап: релиз WPF + Avalonia
+- Код обоих пакетов готов и принят (ed30e78 + cad2c4d + ea2dbb9 на feature/avalonia-markdown;
+  279 тестов sln; build 0/0; pack проверен). Ожидается запуск исполнителя пользователем: task3 R1.
+- Незакоммиченные планы (ecosystem/platforms/winui3-maui-port) — закоммитить в R1 шаг 1.

@@ -24,6 +24,9 @@ Mono-repo UI-компонентов Ti-Soft: WPF-контролы, Avalonia-по
 
 Avalonia-порт: футер + колоночные фильтры (MaskedTextBox в Avalonia встроенный — MaskedEdit не портируется).
 `Ti-Soft.Markdown` — кроссплатформенный парсер (net10.0), `Ti-Soft.UpDown` — WPF-контрол.
+Оба Markdown-пакета (`Ti-Soft.Avalonia.Markdown`, `Ti-Soft.Wpf.Markdown`) самодостаточны:
+парсер встроен в сборку. WPF — zero-config (тема из `Generic.xaml` применяется автоматически,
+ручного подключения не нужно), Avalonia — один `StyleInclude` после `FluentTheme`.
 Эталонные исходники dotnet/wpf: `upstream/wpf` (sparse clone, в git не входит).
 
 ## CI/CD
