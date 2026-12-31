@@ -187,6 +187,16 @@ public class RendererTests
             Assert.Single(rules);
         });
 
+    [Fact]
+    public void Image_NonHttp_Url_Use_Fallback_Alt_No_Image() =>
+        Render("![Лого](images/logo.png)", p =>
+        {
+            // Не-http URL: Image НЕ создаётся (сеть не трогается), показываем alt-текст.
+            Assert.Empty(Descendants<Image>(p));
+            var alt = Descendants<TextBlock>(p).First(t => t.Text.Contains("Лого"));
+            Assert.Equal("Лого", alt.Text);
+        });
+
     // --- Инлайн --------------------------------------------------------------
 
     [Fact]

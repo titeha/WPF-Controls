@@ -58,6 +58,16 @@ public class MarkdownView : Control
     }
 
     /// <inheritdoc />
+    public override void OnApplyTemplate()
+    {
+        base.OnApplyTemplate();
+        // Шблон применён системой (обычный XAML-сценарий): переносим контент из fallback в
+        // PART_Content. Markdown мог быть задан ранее — перерендериваем текущий.
+        _content = GetTemplateChild("PART_Content") as StackPanel;
+        Render();
+    }
+
+    /// <inheritdoc />
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
     {
         base.OnPropertyChanged(e);
@@ -77,6 +87,11 @@ public class MarkdownView : Control
         // ApplyTemplate применяет шаблон и возвращает именованные части).
         ApplyTemplate();
         _content = GetTemplateChild("PART_Content") as StackPanel;
+
+        // Шблон применён — переходим на PART_Content и очищаем резервный контейнер, чтобы в нём
+        // не оставался старый контент (контент мог быть рендерится в fallback до шаблона).
+        if (_content is not null)
+            _fallbackContent.Children.Clear();
 
         var target = RenderTarget;
         target.Children.Clear();

@@ -75,7 +75,10 @@ internal static class MarkdownRenderer
             1 => (26.0, 0.0, 10.0),
             2 => (20.0, 16.0, 8.0),
             3 => (16.0, 12.0, 6.0),
-            _ => (BaseFontSize, 10.0, 4.0),
+            4 => (14.0, 10.0, 4.0),
+            5 => (13.0, 8.0, 4.0),
+            6 => (12.0, 6.0, 4.0),
+            _ => (BaseFontSize, 6.0, 4.0),
         };
 
         var textBlock = new TextBlock

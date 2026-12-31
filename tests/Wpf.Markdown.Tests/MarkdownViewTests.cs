@@ -63,6 +63,42 @@ public class MarkdownViewTests
     }
 
     [Fact]
+    public void OnApplyTemplate_Moves_Content_From_Fallback_To_Part_Content()
+    {
+        Sta.Run(() =>
+        {
+            var view = new MarkdownView { Markdown = "# Привет" };
+            // До привязки к дереву — шаблон не применён, контент в fallback.
+            Assert.NotEmpty(GetFallback(view).Children);
+
+            // Привяжем к реальному окну: ThemeInfo(SourceAssembly) резоллит Generic.xaml (тема
+            // встраивается в сборку на этапе сборки), применяется шаблон, OnApplyTemplate
+            // переносит контент из fallback в PART_Content. Show+UpdateLayout запускает его.
+            var window = new Window { Content = view };
+            window.Show();
+            window.UpdateLayout();
+
+            // Контент переносится в PART_Content (RenderTarget), fallback очищается.
+            Assert.Single(view.RenderTarget.Children);
+            Assert.Empty(GetFallback(view).Children);
+            Assert.Same(typeof(MarkdownView)
+                .GetField("_content", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+                .GetValue(view), view.RenderTarget);
+
+            window.Close();
+        });
+    }
+
+    // Доступ к приватному резервному контейнеру для структурной проверки (headless).
+    private static StackPanel GetFallback(MarkdownView view) =>
+        (StackPanel)typeof(MarkdownView)
+            .GetField("_fallbackContent",
+                System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance)!
+            .GetValue(view)!;
+
+
+
+    [Fact]
     public void Render_Target_Is_NonNull_After_Set()
     {
         Sta.Run(() =>
