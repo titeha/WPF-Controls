@@ -82,9 +82,14 @@ public class UpDown : Control
     /// <summary>Метаданные свойства <see cref="MaximumProperty"/>.</summary>
     public static readonly DependencyProperty MaximumProperty =
         DependencyProperty.Register(nameof(Maximum), typeof(decimal), typeof(UpDown),
-            new FrameworkPropertyMetadata(100m, OnRangeChanged));
+            new FrameworkPropertyMetadata(decimal.MaxValue, OnRangeChanged));
 
-    /// <summary>Максимально возможное значение.</summary>
+    /// <summary>
+    /// Максимально возможное значение. По умолчанию <see cref="decimal.MaxValue"/> (с 0.2.0),
+    /// то есть значение не ограничивается сверху, если максимум задан явно. Ранее (до 0.2.0) значение по
+    /// умолчанию было «100» и значения выше «100» молча ограничивались — задайте <see cref="Maximum"/>
+    /// явно, если нужен верхний предел.
+    /// </summary>
     public decimal Maximum
     {
         get => (decimal)GetValue(MaximumProperty);
@@ -106,6 +111,32 @@ public class UpDown : Control
     private static void OnRangeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
         // При смене границ пересчитываем текущее значение в новый диапазон.
         ((UpDown)d).CoerceValue(ValueProperty);
+
+    #endregion
+
+    #region StringFormat
+
+    /// <summary>Метаданные свойства <see cref="StringFormat"/>.</summary>
+    public static readonly DependencyProperty StringFormatProperty =
+        DependencyProperty.Register(nameof(StringFormat), typeof(string), typeof(UpDown),
+            new FrameworkPropertyMetadata(null, OnStringFormatChanged));
+
+    /// <summary>
+    /// Формат строки для отображения <see cref="Value"/> в поле ввода (например «0.00» или «0.##»).
+    /// <see langword="null"/> или пустая строка — значение выводится без формата по культуре
+    /// <see cref="System.Globalization.CultureInfo.CurrentCulture"/> (поведение по умолчанию).
+    /// При смене свойства текст переформатируется; если шаблон ещё не применён — форматируется
+    /// при его применении.
+    /// </summary>
+    public string? StringFormat
+    {
+        get => (string?)GetValue(StringFormatProperty);
+        set => SetValue(StringFormatProperty, value);
+    }
+
+    private static void OnStringFormatChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+        // При смене формата переформатируем текущее значение в поле ввода.
+        ((UpDown)d).SyncText();
 
     #endregion
 
@@ -159,7 +190,23 @@ public class UpDown : Control
         Value = Clamp(result, Minimum, Maximum);
     }
 
-    private string FormatValue() => Value.ToString(CultureInfo.CurrentCulture);
+    private string FormatValue()
+    {
+        if (string.IsNullOrEmpty(StringFormat))
+            return Value.ToString(CultureInfo.CurrentCulture);
+        try
+        {
+            // Та же культура, что и в CommitText (decimal.TryParse), чтобы ввод и вывод были
+            // согласованы.
+            return Value.ToString(StringFormat, CultureInfo.CurrentCulture);
+        }
+        catch (FormatException)
+        {
+            // Невалидный формат (например опечатка в XAML) — не роняем приложение: выводим
+            // значение без формата.
+            return Value.ToString(CultureInfo.CurrentCulture);
+        }
+    }
 
     private void SyncText()
     {
