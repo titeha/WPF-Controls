@@ -85,7 +85,9 @@ internal static class MarkdownRenderer
     /// ссылок, иначе горизонтальный стек из фрагментов и кликабельных <see cref="HyperlinkButton"/>.
     /// </summary>
     private static Control BuildInlineContent(IReadOnlyList<MarkdownInline> inlines)
-        => ContainsLink(inlines) ? BuildInlineStack(inlines) : RunBlock(inlines);
+        => ContainsLink(inlines) || ContainsImage(inlines)
+            ? BuildInlineStack(inlines)
+            : RunBlock(inlines);
 
     private static TextBlock RunBlock(IReadOnlyList<MarkdownInline> inlines)
     {
@@ -109,6 +111,25 @@ internal static class MarkdownRenderer
                     return ContainsLink(emphasis.Inlines);
                 case StrikethroughRun strike:
                     return ContainsLink(strike.Inlines);
+            }
+
+        return false;
+    }
+
+    /// <summary>Есть ли в дереве инлинов хотя бы одна инлайновая картинка (в т.ч. внутри форматирования).</summary>
+    private static bool ContainsImage(IReadOnlyList<MarkdownInline> inlines)
+    {
+        foreach (var inline in inlines)
+            switch (inline)
+            {
+                case ImageInline:
+                    return true;
+                case StrongRun strong:
+                    return ContainsImage(strong.Inlines);
+                case EmphasisRun emphasis:
+                    return ContainsImage(emphasis.Inlines);
+                case StrikethroughRun strike:
+                    return ContainsImage(strike.Inlines);
             }
 
         return false;
@@ -248,12 +269,46 @@ internal static class MarkdownRenderer
                         AppendText();
                         row.Children.Add(BuildLink(link));
                         break;
+                    case ImageInline image:
+                        AppendText();
+                        row.Children.Add(RenderInlineImage(image));
+                        break;
                 }
         }
 
         Walk(inlines);
         AppendText();
         return root;
+    }
+
+    /// <summary>
+    /// Инлайновая картинка — простой <see cref="Image"/> в фрагменте строки (ограничение v1,
+    /// без обёртки-контейнера); асинхронная загрузка http(s), при неудаче фолбэком остаётся alt-текст.
+    /// </summary>
+    private static Control RenderInlineImage(ImageInline image)
+    {
+        var alt = new TextBlock { TextWrapping = TextWrapping.Wrap };
+
+        if (image.AltText is { Length: > 0 })
+            alt.Text = image.AltText;
+        else if (Uri.TryCreate(image.Url, UriKind.Absolute, out var uri) &&
+                 (uri.Scheme == "http" || uri.Scheme == "https"))
+            alt.Text = image.Url;
+        else
+            alt.Text = "[изображение недоступно]";
+
+        if (Uri.TryCreate(image.Url, UriKind.Absolute, out var loadUri) &&
+            (loadUri.Scheme == "http" || loadUri.Scheme == "https"))
+        {
+            var imageControl = new Image { MaxHeight = 96, VerticalAlignment = VerticalAlignment.Center };
+            var container = new StackPanel { Orientation = Orientation.Horizontal };
+            container.Children.Add(imageControl);
+            container.Children.Add(alt);
+            _ = LoadImageAsync(loadUri, container, alt);
+            return container;
+        }
+
+        return alt;
     }
 
     private static HyperlinkButton BuildLink(LinkRun link)

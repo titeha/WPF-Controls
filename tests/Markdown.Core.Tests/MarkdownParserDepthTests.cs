@@ -1,5 +1,6 @@
 using Markdown.Core;
 
+using System.Linq;
 using System.Reflection;
 using System.Text;
 
@@ -62,12 +63,18 @@ namespace Markdown.Core.Tests
         "ParseInlines", BindingFlags.NonPublic | BindingFlags.Static);
       Assert.NotNull(method);
 
+      // Словарь определений ссылок: словарь типов-записей приватен, собираем его через reflection.
+      var refDefType = typeof(MarkdownParser)
+        .GetNestedTypes(BindingFlags.NonPublic | BindingFlags.Public).First(t => t.Name == "ReferenceDefinition");
+      var dictType = typeof(Dictionary<,>).MakeGenericType(typeof(string), refDefType);
+      var references = (object)Activator.CreateInstance(dictType)!;
+
       // В пределах лимита (depth 0): обычный акцент.
-      var normal = (IReadOnlyList<MarkdownInline>)method!.Invoke(null, new object[] { "*a*", 0 })!;
+      var normal = (IReadOnlyList<MarkdownInline>)method!.Invoke(null, new object[] { "*a*", 0, references })!;
       Assert.IsType<EmphasisRun>(Assert.Single(normal));
 
       // За лимитом (depth 33 > MaxNestingDepth=32): литерал, разделители не разбираются.
-      var deep = (IReadOnlyList<MarkdownInline>)method.Invoke(null, new object[] { "*a*", 33 })!;
+      var deep = (IReadOnlyList<MarkdownInline>)method.Invoke(null, new object[] { "*a*", 33, references })!;
       var literal = Assert.IsType<TextRun>(Assert.Single(deep));
       Assert.Equal("*a*", literal.Text);
     }

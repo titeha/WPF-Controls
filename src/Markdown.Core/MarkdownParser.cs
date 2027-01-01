@@ -13,13 +13,25 @@ namespace Markdown.Core;
 /// fenced-код (``` и ~~~, с языком и без; незакрытая ограда = до конца текста),
 /// тематические разделители (---/***/___), GFM-таблицы (заголовок + строка-разделитель,
 /// выравнивание :---:---:---, экранирование \|), цитаты (&gt;, вложенные, до 3 пробелов отступа);
-/// инлайны: `код`, **жирный**, *курсив*/_курсив_, ~~зачёркивание~~, [текст](url).
+/// инлайны: `код`, **жирный**, *курсив*/_курсив_, ~~зачёркивание~~,
+/// reference-ссылки [текст][ref] / [текст][] / [ref] (определения [ref]: url "title"), [текст](url).
 ///
-/// Не покрыто (осознанно): сноски, HTML, reference-ссылки, инлайновые картинки.
+/// Не покрыто (осознанно): сноски, HTML, определения ссылок внутри вложенных блоков (цитат/пунктов
+/// списка), инлайновые reference-картинки; другие пограничные случаи CommonMark оставлены за рамками
+/// лёгкого парсера.
 /// </summary>
 public static class MarkdownParser
 {
     private const int MaxNestingDepth = 32;
+
+    // Блочное определение ссылки: [label]: url "title" (до 3 пробелов отступа; destination и title
+    // разбираются отдельно — см. TryParseDestinationAndTitle). Определение — блочный уровень:
+    // распознаётся только на отдельной строке в начале блока, не внутри абзаца.
+    private static readonly Regex ReferenceDefRegex =
+        new(@"^\s{0,3}\[(?<label>[^\]]*)\]\s*:\s*(?<rest>.*)$", RegexOptions.Compiled);
+
+    /// <summary>Разрешённая ссылка-определение: destination (url) и необязательный title.</summary>
+    private sealed record ReferenceDefinition(string Url, string? Title);
 
     private static readonly Regex HeadingRegex =
         new(@"^\s{0,3}(#{1,6})(?:[ \t]+(.*))?$", RegexOptions.Compiled);
@@ -58,7 +70,13 @@ public static class MarkdownParser
         ArgumentNullException.ThrowIfNull(text);
 
         var lines = SplitLines(text);
-        var blocks = ParseBlocks(lines, 0, lines.Count, 0);
+        // Определения ссылок — блочный уровень; в CommonMark они допустимы до и после ссылки,
+        // поэтому два прохода по одним и тем же строкам: первый собирает определения (и заодно
+        // формирует структуру блоков, потребляя строки-определения), второй — полный разбор уже
+        // с доступным словарём определений для резолва инлайновых reference-ссылок.
+        var references = new Dictionary<string, ReferenceDefinition>(StringComparer.Ordinal);
+        ParseBlocks(lines, 0, lines.Count, 0, references); // сбор определений (результат отбрасывается)
+        var blocks = ParseBlocks(lines, 0, lines.Count, 0, references);
         return blocks.Count == 0 ? MarkdownDocument.Empty : new MarkdownDocument(blocks);
     }
 
@@ -70,7 +88,8 @@ public static class MarkdownParser
         return lines;
     }
 
-    private static List<MarkdownBlock> ParseBlocks(List<string> lines, int start, int end, int depth)
+    private static List<MarkdownBlock> ParseBlocks(
+        List<string> lines, int start, int end, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         if (depth > MaxNestingDepth)
             throw new InvalidOperationException($"Вложенность Markdown больше {MaxNestingDepth} — вероятнее всего, ошибочный вход.");
@@ -83,6 +102,15 @@ public static class MarkdownParser
 
             if (line.Trim().Length == 0)
             {
+                i++;
+                continue;
+            }
+
+            // Определение ссылки: [label]: url "title". Блочный уровень, отдельная строка —
+            // определение внутри абзаца не распознаётся. Потребляется (в словарь), не рендерится.
+            if (TryParseReferenceDefinition(line, out var refLabel, out var refUrl, out var refTitle))
+            {
+                references[refLabel] = new ReferenceDefinition(refUrl, refTitle);
                 i++;
                 continue;
             }
@@ -108,13 +136,13 @@ public static class MarkdownParser
             var heading = HeadingRegex.Match(line);
             if (heading.Success)
             {
-                blocks.Add(ParseHeading(heading));
+                blocks.Add(ParseHeading(heading, references));
                 i++;
                 continue;
             }
 
             // GFM-таблица: строка заголовка с | и строка-разделитель под ней.
-            if (TryParseTable(lines, i, end, out var table, out var tableEnd))
+            if (TryParseTable(lines, i, end, out var table, out var tableEnd, references))
             {
                 blocks.Add(table);
                 i = tableEnd;
@@ -124,7 +152,7 @@ public static class MarkdownParser
             // Цитата: строка с > (до 3 пробелов отступа); внутренности рекурсивно.
             if (IsQuoteStart(lines, i))
             {
-                i = ParseQuote(lines, i, end, depth, blocks);
+                i = ParseQuote(lines, i, end, depth, blocks, references);
                 continue;
             }
 
@@ -139,7 +167,7 @@ public static class MarkdownParser
 
             if (TryGetListMarker(line) is { })
             {
-                var consumed = ParseList(lines, i, end, depth, blocks);
+                var consumed = ParseList(lines, i, end, depth, blocks, references);
                 i = consumed;
                 continue;
             }
@@ -185,11 +213,11 @@ public static class MarkdownParser
             if (setextLevel > 0)
             {
                 // Подчёркивание уже съедено: строки заголовка — paraStart..i-2.
-                blocks.Add(new HeadingBlock(setextLevel, ParseInlines(JoinParagraph(lines, paraStart, i - 1), 0)));
+                blocks.Add(new HeadingBlock(setextLevel, ParseInlines(JoinParagraph(lines, paraStart, i - 1), 0, references)));
                 continue;
             }
 
-            var paragraphInlines = ParseParagraphInlines(lines, paraStart, i);
+            var paragraphInlines = ParseParagraphInlines(lines, paraStart, i, references);
             if (paragraphInlines.Count > 0)
                 blocks.Add(new ParagraphBlock(paragraphInlines));
         }
@@ -206,6 +234,106 @@ public static class MarkdownParser
             match.Groups["alt"].Value,
             match.Groups["title"].Success ? match.Groups["title"].Value : null);
     }
+
+    /// <summary>
+    /// Разбирает строку блочного определения [label]: destination "title"; destination — в угих скобках
+    /// либо как первое слово без пробелов (см. TryParseDestinationAndTitle).
+    /// Определение — блочный уровень и отдельная строка: вызывается только в начале блока,
+    /// поэтому определение внутри абзаца не распознаётся. Возвращает нормализованную метку.
+    /// </summary>
+    private static bool TryParseReferenceDefinition(
+        string line, out string label, out string url, out string? title)
+    {
+        label = string.Empty;
+        url = string.Empty;
+        title = null;
+
+        var match = ReferenceDefRegex.Match(line);
+        if (!match.Success)
+            return false;
+
+        label = NormalizeReferenceLabel(match.Groups["label"].Value);
+        if (label.Length == 0)
+            return false; // пустая метка — не определение
+
+        return TryParseDestinationAndTitle(match.Groups["rest"].Value, out url, out title);
+    }
+
+    /// <summary>
+    /// Разбирает destination и необязательный title после «label»:
+    /// destination — в угих скобках либо как первое слово без пробелов;
+    /// title — в «...», '...' или (...) после пробела. Пустой destination — ошибка.
+    /// </summary>
+    private static bool TryParseDestinationAndTitle(string rest, out string url, out string? title)
+    {
+        url = string.Empty;
+        title = null;
+
+        var i = 0;
+        while (i < rest.Length && char.IsWhiteSpace(rest[i]))
+            i++;
+        if (i >= rest.Length)
+            return false; // нет destination
+
+        string destination;
+        if (rest[i] == '<')
+        {
+            var close = rest.IndexOf('>', i + 1);
+            if (close < 0)
+                return false;
+            destination = rest[(i + 1)..close];
+            i = close + 1;
+        }
+        else
+        {
+            var end = i;
+            while (end < rest.Length && !char.IsWhiteSpace(rest[end]))
+                end++;
+            destination = rest[i..end];
+            i = end;
+        }
+
+        if (destination.Length == 0)
+            return false;
+        url = destination;
+
+        // Необязательный title: пробел, затем «...», '...' или (...).
+        while (i < rest.Length && char.IsWhiteSpace(rest[i]))
+            i++;
+        if (i >= rest.Length)
+            return true; // title отсутствует — корректно
+
+        var closer = rest[i] switch
+        {
+            '"' => '"',
+            '\'' => '\'',
+            '(' => ')',
+            _ => '\0',
+        };
+        if (closer == '\0')
+            return false; // title не в разрешённых кавычках
+
+        for (var k = i + 1; k < rest.Length; k++)
+        {
+            if (rest[k] == '\\' && k + 1 < rest.Length)
+            {
+                k++; // пропускаем экранированный символ
+                continue;
+            }
+
+            if (rest[k] == closer)
+            {
+                title = rest[(i + 1)..k];
+                return true;
+            }
+        }
+
+        return false; // незакрытый заглавный текст
+    }
+
+    /// <summary>Нормализует метку ссылки по CommonMark: lowerInvariant + сжатие внутренних пробелов в один.</summary>
+    private static string NormalizeReferenceLabel(string label)
+        => Regex.Replace(label.Trim().ToLowerInvariant(), @"\s+", string.Empty);
 
     /// <summary>Строка цитаты: до 3 пробелов отступа, затем &gt;. Ленивые продолжения строк не поддерживаются.</summary>
     private static bool IsQuoteStart(List<string> lines, int i)
@@ -233,7 +361,9 @@ public static class MarkdownParser
     }
 
     /// <summary>Цитата: собирает строки до первой не-цитатной и рекурсивно разбирает внутренности.</summary>
-    private static int ParseQuote(List<string> lines, int start, int end, int depth, List<MarkdownBlock> blocks)
+    private static int ParseQuote(
+        List<string> lines, int start, int end, int depth, List<MarkdownBlock> blocks,
+        Dictionary<string, ReferenceDefinition> references)
     {
         var innerLines = new List<string>();
         var i = start;
@@ -247,7 +377,7 @@ public static class MarkdownParser
             i++;
         }
 
-        blocks.Add(new QuoteBlock(ParseBlocks(innerLines, 0, innerLines.Count, depth + 1)));
+        blocks.Add(new QuoteBlock(ParseBlocks(innerLines, 0, innerLines.Count, depth + 1, references)));
         return i;
     }
 
@@ -258,7 +388,9 @@ public static class MarkdownParser
     private static bool IsTableStart(List<string> lines, int i)
         => i + 1 < lines.Count && lines[i].Contains('|') && TryParseDelimiterRow(lines[i + 1], out _);
 
-    private static bool TryParseTable(List<string> lines, int i, int end, out TableBlock table, out int consumed)
+    private static bool TryParseTable(
+        List<string> lines, int i, int end, out TableBlock table, out int consumed,
+        Dictionary<string, ReferenceDefinition> references)
     {
         table = null!;
         consumed = i;
@@ -269,7 +401,7 @@ public static class MarkdownParser
             return false;
 
         var columns = alignments.Select(a => new TableColumn(a)).ToList();
-        var header = new TableRow(NormalizeCells(SplitTableRow(lines[i]), columns.Count));
+        var header = new TableRow(NormalizeCells(SplitTableRow(lines[i]), columns.Count, references));
 
         // Строки тела: любая непустая строка до пустой строки или строки, начинающей новый блок.
         var rows = new List<TableRow>();
@@ -284,7 +416,7 @@ public static class MarkdownParser
                 TryGetListMarker(line) is not null)
                 break;
 
-            rows.Add(new TableRow(NormalizeCells(SplitTableRow(line), columns.Count)));
+            rows.Add(new TableRow(NormalizeCells(SplitTableRow(line), columns.Count, references)));
             j++;
         }
 
@@ -372,15 +504,16 @@ public static class MarkdownParser
     }
 
     /// <summary>Приводит ячейки строки к числу колонок: недостающие — пустые, лишние — отбрасываются.</summary>
-    private static List<IReadOnlyList<MarkdownInline>> NormalizeCells(List<string> cells, int columnCount)
+    private static List<IReadOnlyList<MarkdownInline>> NormalizeCells(
+        List<string> cells, int columnCount, Dictionary<string, ReferenceDefinition> references)
     {
         var result = new List<IReadOnlyList<MarkdownInline>>(columnCount);
         for (var c = 0; c < columnCount; c++)
-            result.Add(ParseInlines(c < cells.Count ? cells[c] : string.Empty, 0));
+            result.Add(ParseInlines(c < cells.Count ? cells[c] : string.Empty, 0, references));
         return result;
     }
 
-    private static HeadingBlock ParseHeading(Match match)
+    private static HeadingBlock ParseHeading(Match match, Dictionary<string, ReferenceDefinition> references)
     {
         var level = match.Groups[1].Value.Length;
         var content = match.Groups[2].Success ? match.Groups[2].Value : string.Empty;
@@ -388,7 +521,7 @@ public static class MarkdownParser
         // Закрытая последовательность решёток: «## Заголовок ##» → содержимое без «##».
         content = Regex.Replace(content.TrimEnd(), @"\s+#+$", string.Empty);
 
-        return new HeadingBlock(level, ParseInlines(content.Trim(), 0));
+        return new HeadingBlock(level, ParseInlines(content.Trim(), 0, references));
     }
 
     /// <summary>Setext-подчёркивание: === → уровень 1, --- → уровень 2; null, если не подчёркивание.</summary>
@@ -522,7 +655,8 @@ public static class MarkdownParser
     /// «братья»; смена типа завершает список (следующий разберёт основной цикл как новый список).
     /// </summary>
     private static int ParseList(
-        List<string> lines, int start, int end, int depth, List<MarkdownBlock> blocks)
+        List<string> lines, int start, int end, int depth, List<MarkdownBlock> blocks,
+        Dictionary<string, ReferenceDefinition> references)
     {
         var firstMarker = TryGetListMarker(lines[start])!.Value;
         var items = new List<MarkdownListItem>();
@@ -578,7 +712,7 @@ public static class MarkdownParser
             if (marker is { } m && m.IsOrdered == firstMarker.IsOrdered && m.Indent <= 3)
             {
                 if (currentItemLines is not null)
-                    items.Add(BuildListItem(currentItemLines, depth));
+                    items.Add(BuildListItem(currentItemLines, depth, references));
 
                 currentItemLines = [m.FirstLine];
                 i++;
@@ -590,7 +724,7 @@ public static class MarkdownParser
         }
 
         if (currentItemLines is not null)
-            items.Add(BuildListItem(currentItemLines, depth));
+            items.Add(BuildListItem(currentItemLines, depth, references));
 
         if (items.Count > 0)
             blocks.Add(new ListBlock(firstMarker.IsOrdered, firstMarker.Number, items));
@@ -598,12 +732,12 @@ public static class MarkdownParser
         return i;
     }
 
-    private static MarkdownListItem BuildListItem(List<string> itemLines, int depth)
+    private static MarkdownListItem BuildListItem(List<string> itemLines, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         // Первая строка пункта уже лежит в currentItemLines без маркера списка;
         // task list: [ ] / [x] в начале первой строки — маркер состояния, срезается из текста.
         var isChecked = TryGetTaskState(itemLines, out var contentLines);
-        var inner = ParseBlocks(contentLines, 0, contentLines.Count, depth + 1);
+        var inner = ParseBlocks(contentLines, 0, contentLines.Count, depth + 1, references);
         return new MarkdownListItem(inner, isChecked);
     }
 
@@ -644,7 +778,8 @@ public static class MarkdownParser
     /// → HardBreakInline, мягкий перенос → пробел между строками. Соседние TextRun сливаются,
     /// поэтому абзац только с мягкими переносами остаётся одним TextRun (как раньше).
     /// </summary>
-    private static IReadOnlyList<MarkdownInline> ParseParagraphInlines(List<string> lines, int start, int end)
+    private static IReadOnlyList<MarkdownInline> ParseParagraphInlines(
+        List<string> lines, int start, int end, Dictionary<string, ReferenceDefinition> references)
     {
         var result = new List<MarkdownInline>();
         var prevHardBreak = false;
@@ -658,7 +793,7 @@ public static class MarkdownParser
             if (result.Count > 0 && !prevHardBreak)
                 result.Add(new TextRun(" "));
 
-            result.AddRange(ParseInlines(hardBreak ? TrimHardBreakEnd(raw) : raw.Trim(), 0));
+            result.AddRange(ParseInlines(hardBreak ? TrimHardBreakEnd(raw) : raw.Trim(), 0, references));
 
             if (hardBreak)
                 result.Add(new HardBreakInline());
@@ -735,7 +870,7 @@ public static class MarkdownParser
     /// закрывающий разделитель не должен примыкать к пробелу слева.
     /// Backslash-эскейп: \* \_ \` \[ и прочая ASCII-пунктуация после \ — литерал.
     /// </summary>
-    private static IReadOnlyList<MarkdownInline> ParseInlines(string text, int depth)
+    private static IReadOnlyList<MarkdownInline> ParseInlines(string text, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         if (text.Length == 0)
             return [];
@@ -788,7 +923,19 @@ public static class MarkdownParser
                 continue;
             }
 
-            if (c == '[' && TryParseLink(text, i, out var link, out var afterLink, depth))
+            // Инлайновая картинка: ![alt](url "title"). Маркер «!» только вместе с «[»; при
+            // неудаче «!» остаётся литералом. Приоритет над ссылкой — «!» не участвует в ссылках.
+            if (c == '!' && i + 1 < text.Length && text[i + 1] == '[' && TryParseImageInline(text, i, out var image, out var afterImage))
+            {
+                FlushText(inlines, buffer);
+                inlines.Add(image);
+                i = afterImage;
+                continue;
+            }
+
+            // Ссылка: сначала инлайновая [текст](url) (имеет приоритет над shortcut-референсом),
+            // затем reference-ссылки [текст][ref] / [текст][] / [ref] через словарь определений.
+            if (c == '[' && TryParseLink(text, i, out var link, out var afterLink, depth, references))
             {
                 FlushText(inlines, buffer);
                 inlines.Add(link);
@@ -796,7 +943,15 @@ public static class MarkdownParser
                 continue;
             }
 
-            if (c == '~' && TryParseStrikethrough(text, i, out var strike, out var afterStrike, depth))
+            if (c == '[' && TryParseReferenceLink(text, i, out var refLink, out var afterRefLink, depth, references))
+            {
+                FlushText(inlines, buffer);
+                inlines.Add(refLink);
+                i = afterRefLink;
+                continue;
+            }
+
+            if (c == '~' && TryParseStrikethrough(text, i, out var strike, out var afterStrike, depth, references))
             {
                 FlushText(inlines, buffer);
                 inlines.Add(strike);
@@ -804,7 +959,7 @@ public static class MarkdownParser
                 continue;
             }
 
-            if ((c == '*' || c == '_') && TryParseEmphasis(text, i, out var emphasis, out var afterEmphasis, depth))
+            if ((c == '*' || c == '_') && TryParseEmphasis(text, i, out var emphasis, out var afterEmphasis, depth, references))
             {
                 FlushText(inlines, buffer);
                 inlines.Add(emphasis);
@@ -825,7 +980,7 @@ public static class MarkdownParser
         => c is >= '!' and <= '/' or >= ':' and <= '@' or >= '[' and <= '`' or >= '{' and <= '~';
 
     /// <summary>~~текст~~ (GFM): ровно две тильды, содержимое разбирается рекурсивно.</summary>
-    private static bool TryParseStrikethrough(string text, int start, out MarkdownInline result, out int after, int depth)
+    private static bool TryParseStrikethrough(string text, int start, out MarkdownInline result, out int after, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         result = null!;
         after = start;
@@ -845,7 +1000,7 @@ public static class MarkdownParser
         if (close < 0)
             return false;
 
-        var inlines = ParseInlines(text[bodyStart..close], depth + 1);
+        var inlines = ParseInlines(text[bodyStart..close], depth + 1, references);
         if (inlines.Count == 0)
             return false; // пустое содержимое — оставляем литералы
 
@@ -854,7 +1009,7 @@ public static class MarkdownParser
         return true;
     }
 
-    private static bool TryParseEmphasis(string text, int start, out MarkdownInline result, out int after, int depth)
+    private static bool TryParseEmphasis(string text, int start, out MarkdownInline result, out int after, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         result = null!;
         after = start;
@@ -876,7 +1031,7 @@ public static class MarkdownParser
         if (close < 0)
             return false;
 
-        var inlines = ParseInlines(text[bodyStart..close], depth + 1);
+        var inlines = ParseInlines(text[bodyStart..close], depth + 1, references);
         if (inlines.Count == 0)
             return false; // пустое содержимое — оставляем литералы
 
@@ -900,7 +1055,7 @@ public static class MarkdownParser
     }
 
     /// <summary>\[текст](url "title") — title в двойных или одинарных кавычках; без вложенных скобок; текст разбирается рекурсивно.</summary>
-    private static bool TryParseLink(string text, int start, out MarkdownInline result, out int after, int depth)
+    private static bool TryParseLink(string text, int start, out MarkdownInline result, out int after, int depth, Dictionary<string, ReferenceDefinition> references)
     {
         result = null!;
         after = start;
@@ -928,7 +1083,95 @@ public static class MarkdownParser
             }
         }
 
-        result = new LinkRun(url, ParseInlines(text[(start + 1)..closeBracket], depth + 1), title);
+        result = new LinkRun(url, ParseInlines(text[(start + 1)..closeBracket], depth + 1, references), title);
+        after = closeParen + 1;
+        return true;
+    }
+
+    /// <summary>
+    /// [текст][ref] / [текст][] / [ref]: full, collapsed и shortcut reference-ссылки. Метка резолвит
+    /// через словарь определений; unresolved-ссылка остаётся литералом. Инлайновая ссылка
+    /// [текст](url) проверяется выше и имеет приоритет (в т.ч. над shortcut-референсом «[текст]»).
+    /// </summary>
+    private static bool TryParseReferenceLink(
+        string text, int start, out MarkdownInline result, out int after, int depth, Dictionary<string, ReferenceDefinition> references)
+    {
+        result = null!;
+        after = start;
+
+        var closeBracket = text.IndexOf(']', start + 1);
+        if (closeBracket < 0)
+            return false;
+
+        var labelText = text[(start + 1)..closeBracket];
+        var body = ParseInlines(labelText, depth + 1, references);
+        if (body.Count == 0)
+            return false; // пустое текст-содержимое — оставляем литералы
+
+        var nextPos = closeBracket + 1;
+
+        // Full [текст][ref] или collapsed [текст][]: вторая группа скобок. Пустая внутренность —
+        // collapsed (метка = текст ссылки), непустая — full (отдельная метка).
+        if (nextPos < text.Length && text[nextPos] == '[')
+        {
+            var closeRef = text.IndexOf(']', nextPos + 1);
+            if (closeRef < 0)
+                return false;
+
+            var refLabel = NormalizeReferenceLabel(text[(nextPos + 1)..closeRef]);
+            if (refLabel.Length == 0)
+                refLabel = NormalizeReferenceLabel(labelText); // Collapsed reference.
+
+            if (!references.TryGetValue(refLabel, out var def))
+                return false;
+
+            result = new LinkRun(def.Url, body, def.Title);
+            after = closeRef + 1;
+            return true;
+        }
+
+        // Shortcut reference: [ref].
+        if (!references.TryGetValue(NormalizeReferenceLabel(labelText), out var def2))
+            return false;
+
+        result = new LinkRun(def2.Url, body, def2.Title);
+        after = closeBracket + 1;
+        return true;
+    }
+
+    /// <summary>
+    /// Инлайновая картинка (формат: ![alt](url "title")); без вложенных скобок; alt разбирается рекурсивно.
+    /// Вызывается, когда текущий символ «!» за ним «[». При неудаче «!» остаётся литералом.
+    /// </summary>
+    private static bool TryParseImageInline(string text, int start, out MarkdownInline result, out int after)
+    {
+        result = null!;
+        after = start;
+
+        // start указывает на «!»; «[» — на start + 1.
+        var closeBracket = text.IndexOf(']', start + 2);
+        if (closeBracket < 0 || closeBracket + 1 >= text.Length || text[closeBracket + 1] != '(')
+            return false;
+
+        var closeParen = text.IndexOf(')', closeBracket + 2);
+        if (closeParen < 0)
+            return false;
+
+        var raw = text[(closeBracket + 2)..closeParen].Trim();
+        var url = raw;
+        string? title = null;
+        foreach (var quote in new[] { '"', '\'' })
+        {
+            var sep = raw.LastIndexOf(" " + quote);
+            if (sep > 0 && raw.EndsWith(quote) && raw.Length > sep + 2)
+            {
+                url = raw[..sep].Trim();
+                title = raw[(sep + 2)..^1];
+                break;
+            }
+        }
+
+        result = new ImageInline(url, text[(start + 2)..closeBracket], title);
         after = closeParen + 1;
         return true;
     }

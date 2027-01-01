@@ -82,5 +82,8 @@ public sealed record CodeRun(string Text) : MarkdownInline;
 /// <summary>Ссылка [текст](url "title"); текст может содержать форматирование; Title — всплывающая подсказка.</summary>
 public sealed record LinkRun(string Url, IReadOnlyList<MarkdownInline> Inlines, string? Title = null) : MarkdownInline;
 
+/// <summary>Инлайновая картинка `![alt](url "title")`. Загрузка изображения — забота потребителя AST (рендерера). Ссылки-определения для инлайнов не используются.</summary>
+public sealed record ImageInline(string Url, string? AltText, string? Title) : MarkdownInline;
+
 /// <summary>Зачёркнутый текст `~~текст~~` (GFM).</summary>
 public sealed record StrikethroughRun(IReadOnlyList<MarkdownInline> Inlines) : MarkdownInline;

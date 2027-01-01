@@ -60,15 +60,18 @@ namespace Markdown.Core.Tests
     [Fact]
     public void Parse_ImageAfterText_StaysInParagraph()
     {
-      // В CommonMark картинка инлайновая: внутри абзаца она не становится ImageBlock;
-      // наш инлайн-парсер пока не знает про «!», поэтому «!» — текст, а [alt](url) — ссылка.
+      // В CommonMark картинка инлайновая: внутри абзаца она не становится ImageBlock, а
+      // разбирается как ImageInline; текст до неё — отдельный TextRun.
       var doc = MarkdownParser.Parse("текст ![alt](url.png)");
 
       Assert.DoesNotContain(doc.Blocks, b => b is ImageBlock);
       var paragraph = Assert.IsType<ParagraphBlock>(Assert.Single(doc.Blocks));
       Assert.Equal(2, paragraph.Inlines.Count);
-      Assert.Equal("текст !", Assert.IsType<TextRun>(paragraph.Inlines[0]).Text);
-      Assert.Equal("url.png", Assert.IsType<LinkRun>(paragraph.Inlines[1]).Url);
+      Assert.Equal("текст ", Assert.IsType<TextRun>(paragraph.Inlines[0]).Text);
+      var image = Assert.IsType<ImageInline>(paragraph.Inlines[1]);
+      Assert.Equal("url.png", image.Url);
+      Assert.Equal("alt", image.AltText);
+      Assert.Null(image.Title);
     }
   }
 }

@@ -367,8 +367,38 @@ internal static class MarkdownRenderer
                 case HardBreakInline:
                     target.Add(new LineBreak());
                     break;
+
+                case ImageInline image:
+                    // Инлайновая картинка в потоке текста — WPF не встраивает Image прямо в
+                    // Inline, поэтому через InlineUIContainer (v1 без async-загрузки/фолбэка).
+                    target.Add(RenderInlineImage(image));
+                    break;
             }
         }
+    }
+
+    private static Inline RenderInlineImage(ImageInline image)
+    {
+        if (Uri.TryCreate(image.Url, UriKind.Absolute, out var uri) && IsHttp(uri))
+        {
+            var bitmap = new BitmapImage
+            {
+                UriSource = uri,
+                CacheOption = BitmapCacheOption.OnLoad,
+            };
+            var imageElement = new Image
+            {
+                Source = bitmap,
+                MaxHeight = 96,
+                VerticalAlignment = VerticalAlignment.Bottom,
+                ToolTip = string.IsNullOrWhiteSpace(image.AltText) ? image.Title : image.AltText,
+            };
+            return new InlineUIContainer(imageElement);
+        }
+
+        // Не-URL или неразрешимый адрес — показываем alt-текст (graceful fallback).
+        var alt = string.IsNullOrWhiteSpace(image.AltText) ? image.Url : image.AltText;
+        return new Run(alt);
     }
 
     private static void OnRequestNavigate(object sender, RequestNavigateEventArgs e)

@@ -90,6 +90,20 @@ public class RendererTests
         return sb.ToString();
     }
 
+    // Инлайновые картинки лежат в TextBlock.Inlines (InlineUIContainer), а не в Visual-дереве —
+    // обходим инлины рекурсивно и вынимает Image из InlineUIContainer.
+    private static IEnumerable<Image> InlineImages(InlineCollection inlines)
+    {
+        foreach (var inline in inlines)
+        {
+            if (inline is InlineUIContainer container && container.Child is Image image)
+                yield return image;
+            else if (inline is Hyperlink link)
+                foreach (var x in InlineImages(link.Inlines))
+                    yield return x;
+        }
+    }
+
     // --- Блоки ---------------------------------------------------------------
 
     [Fact]
@@ -207,6 +221,30 @@ public class RendererTests
             var links = AllHyperlinks(p).ToList();
             var link = Assert.Single(links);
             Assert.Equal("документацию", InlineText(link.Inlines));
+        });
+
+    [Fact]
+    public void Reference_Link_Resolves_To_Hyperlink() =>
+        Render("См. [документацию][doc].\n\n[doc]: https://example.com", p =>
+        {
+            // Определение ссылки на блочном уровне резолвит shortcut/full-ссылку в Hyperlink.
+            var links = AllHyperlinks(p).ToList();
+            var link = Assert.Single(links);
+            Assert.NotNull(link.NavigateUri);
+            Assert.Equal("https", link.NavigateUri.Scheme);
+            Assert.Equal("example.com", link.NavigateUri.Host);
+            Assert.Equal("документацию", InlineText(link.Inlines));
+        });
+
+    [Fact]
+    public void Inline_Image_Produces_InlineUIContainer_With_Image() =>
+        Render("пример ![лого](https://example.com/logo.png)", p =>
+        {
+            // Инлайновая картинка — InlineUIContainer с Image внутри инлихов абзаца.
+            var paragraphs = Descendants<TextBlock>(p).ToList();
+            var images = paragraphs.SelectMany(p => InlineImages(p.Inlines)).ToList();
+            Assert.Single(images);
+            Assert.Equal(96d, images[0].MaxHeight);
         });
 
     [Fact]

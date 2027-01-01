@@ -128,6 +128,26 @@ public class RendererTests
         Assert.NotNull(button.Content);
     }
 
+    [AvaloniaFact]
+    public void Reference_Link_Resolves_To_HyperlinkButton()
+    {
+        var content = NewView("См. [документацию][doc].\n\n[doc]: https://example.com", out _);
+        // Определение на блочном уровне резолвит shortcut-ссылку в HyperlinkButton.
+        var buttons = content.GetVisualDescendants()!.OfType<HyperlinkButton>().ToList();
+        Assert.Single(buttons);
+        Assert.Contains("документацию", (buttons[0].Content as TextBlock)?.Text);
+    }
+
+    [AvaloniaFact]
+    public void Inline_Image_Produces_Image_Control()
+    {
+        var content = NewView("пример ![лого](https://example.com/logo.png)", out _);
+        // Инлайновая картинка — Image (MaxHeight 96) в строке-фрагменте абзаца.
+        var images = content.GetVisualDescendants()!.OfType<Image>().ToList();
+        Assert.Single(images);
+        Assert.Equal(96d, images[0].MaxHeight);
+    }
+
     // --- Списки --------------------------------------------------------------
 
     [AvaloniaFact]
