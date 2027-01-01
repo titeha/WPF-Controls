@@ -9,13 +9,15 @@
 | # | Поток | Артефакт | Статус |
 |---|---|---|---|
 | 1 | Avalonia.Markdown 0.1.0 (контрол+парсер) | `.agent/plans/avalonia-markdown.md`, отчёт task2 | **принято** (ed30e78, 259 тестов) |
-| 2 | WPF.Markdown → **в пакете Ti-Soft.Markdown 0.2.0** (multi-target) | задание 6: отчёт `.agent/report/markdown-wpf-merge-task6-report.md`, коммит a40a483 | **ПРИНЯТО** (279/279, pack 3 TFM, тема-фикс LogicalName); следующий запуск — **task3 R3** |
-| 3 | Релиз: **R2 = Avalonia.Markdown 0.1.0 — ОПУБЛИКОВАН** (тег/Release проверены; листинг NuGet ожидается); R3 = Ti-Soft.Markdown 0.2.0 (после приёмки задания 6) | `.agent/plans/avalonia-markdown-task3.md` (ред. 4); отчёт `.agent/report/avalonia-markdown-r2-report.md` | R2 принят; **следующий запуск — задание 6** |
+| 2 | WPF.Markdown → **в пакете Ti-Soft.Markdown 0.2.0** (multi-target) | задание 6: отчёт `.agent/report/markdown-wpf-merge-task6-report.md`, коммит a40a483 | **ПРИНЯТО + ОПУБЛИКОВАНО** (279/279, pack 3 TFM, тема-фикс LogicalName; R3 закрыт) |
+| 3 | Релиз: **R2 Avalonia 0.1.0 + R3 Ti-Soft.Markdown 0.2.0 — ОПУБЛИКОВАНЫ, листинги подтверждены** | отчёты `.agent/report/avalonia-markdown-r2-report.md`, `markdown-0.2.0-r3-report.md` | **ЗАКРЫТО** (теги/Release/индексы NuGet проверены) |
 | 2b | WinUI3/MAUI: исследование + порты пробелов | `.agent/plans/winui3-maui-port.md` | исследование done; WinUI3: Markdown/MaskedEdit/DataGridEx — пробелы; MAUI: только DataGridEx; фазы U1–U3/M1 pending (после релизов) |
-| 4 | Расширение парсера X1→X4 (инкрементально к CommonMark+GFM) | `.agent/plans/markdown-parser-extension.md` | roadmap готов; старт после релиза |
+| 4 | Расширение парсера X1→X4 (инкрементально к CommonMark+GFM) | roadmap `.agent/plans/markdown-parser-extension.md`; **бриф X1: `.agent/plans/markdown-x1-task.md`** | **X1 готов к запуску**; релиз фазы markdown/v0.3.0 + avaloniamarkdown/v0.2.0 |
 | 5 | WinForms: исследование + план создания | `.agent/plans/markdown-platforms.md` | **ОТЛОЖЕНО** решением пользователя (есть AntdUI); план (б) на полке |
 | 6 | Android: исследование | `.agent/plans/markdown-platforms.md` | **закрыт**: Markwon; решением пользователя «пока не лезем» |
 | 7 | WSL-проверка Avalonia (опционально до пуша) | `.agent/plans/avalonia-markdown-task4-wsl.md` | опционально; CI проверит на пуш |
+| 8 | UpDown 0.2.0 (находки потребителя LLMScanHelper: StringFormat, дефолт Maximum, доки) | находки `.agent/plans/updown-0.2.0-findings.md`; бриф `.agent/plans/updown-0.2.0-task.md` | **ПРИНЯТО + ОПУБЛИКОВАНО** (супервизор LIVE 2027-01-01: индекс ti-soft.updown [0.1.0, 0.2.0]; GitHub Release updown/v0.2.0 — nupkg/snupkg/bom.json); запуск пользователем; после приёмки → батч C2 в LLMScanHelper |
+| 9 | C2 (LLMScanHelper): миграция `mah:NumericUpDown` → `Ti-Soft.UpDown` 0.2.0 (39 контролов) | бриф `.agent/plans/c2-updown-migration-task.md`; каноничный план `.agent/plans/ti-soft-controls-migration.md` (секц. C2) | **бриф готов; миграция выполнена** (commit 1590c92, branch `feat/updown-migration-c2`, отчёт `.agent/report/updown-c2-report.md`); приёмка — по отчёту LLMScanHelper |
 
 ## Приёмка WPF (task5, 2026-12-31, read-only инспекция)
 - Принято: csproj (net8.0-windows/UseWPF, shared-source embed, ноль runtime-зависимостей, MinVer
@@ -72,11 +74,12 @@
   GitHub API rate-limit (мониторинг через API/cache-buster).
 
 ## Next
-1. Пользователь запускает **task3 R3** (`.agent/plans/avalonia-markdown-task3.md`): коммит планов →
-   ff-merge feature/markdown-wpf-merge в main → пуш → тег markdown/v0.2.0 по одному → мониторинг
-   «Publish Markdown (NuGet)» (windows) → листинг (существующий ID) → Release.
-2. Перепроверка листинга Avalonia 0.1.0 (часы/сутки).
-3. После обоих релизов: парсер X1 → WinUI3 U1 → U2 → gates U3/M1 (утверждено).
+1. Пользователь запускает **X1** (`.agent/plans/markdown-x1-task.md`): reference-ссылки + инлайн-картинки
+   (парсер + оба рендерера + тесты), ветка feature/markdown-x1 → отчёт `.agent/report/markdown-x1-report.md`
+   → приёмка архитектором.
+2. После приёмки X1: скоординированный релиз markdown/v0.3.0 + avaloniamarkdown/v0.2.0 (теги по одному,
+   политики существующие; релизный бриф подготовит архитектор).
+3. Далее по утверждённому порядку: X2 → WinUI3 U1 → U2 → gates U3/M1.
 
 ## Приёмка R2 (2026-12-31) — ПРИНЯТО, публикация завершена
 - Тег avaloniamarkdown/v0.1.0: аннотированный, на 045a237 — проверено локально И на remote
@@ -109,7 +112,19 @@
 - Листинг Avalonia 0.1.0: из сессии по-прежнему недоступен (fetch failed) — перепроверить позже
   (часы/сутки; Account → Packages у пользователя).
 
-## Текущий этап: R3 (публикация Ti-Soft.Markdown 0.2.0)
+## Приёмка R3 (2027-01-01) — ПРИНЯТО, оба релиза ЗАКРЫТЫ
+- main == origin/main == 03c03fd (ff поверх a40a483; исполнитель сделал ff через update-ref, т.к. main
+  был занят другим worktree .../Temp/wpf-main — worktree оставлен, не трогать без подтверждения).
+- Тег markdown/v0.2.0 аннотированный, на 03c03fd, запушен в оба remote по одиноке — проверено.
+- NuGet ti-soft.markdown: индекс [0.1.0, 0.2.0], CDN 200 (проверено исполнителем напрямую);
+  GitHub Release markdown/v0.2.0 — проверено супервизором LIVE: nupkg 88.7KB + snupkg 42.4KB +
+  bom.json (2027-01-01T04:48:46Z). Размер CDN (103891) > ассета — нормализация/подпись NuGet, не расхождение.
+- **Avalonia 0.1.0 листинг ПОДТВЕРЖДЁН супервизором**: индекс [0.1.0].
+- Итог: Ti-Soft.Avalonia.Markdown 0.1.0 + Ti-Soft.Markdown 0.2.0 (парсер + WPF MarkdownView) —
+  опубликованы и доступны. Workflow-статусы через API не взяты (rate-limit), листинг+Release —
+  достаточные доказательства полного прогона.
+
+## Текущий этап: X1 (расширение парсера)
 - **Уточнение пользователя (2026-12-31)**: «Новый WPF публикуем обязательно. Просто под старым именем» —
   WPF-контрол входит в Ti-Soft.Markdown 0.2.0 (multi-target net10.0/net8.0/net8.0-windows; парсер
   совместим с 0.1.0; политика NuGet существующая, workflow publish-markdown.yml сохраняется).

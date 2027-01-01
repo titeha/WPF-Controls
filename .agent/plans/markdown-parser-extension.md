@@ -20,9 +20,10 @@ fenced+indented код, GFM-таблицы, блочные картинки, р�
 ## Фазы
 - **X1 (умеренная)**: reference-ссылки/определения (`[text][ref]`, `[ref]: url "title"`, collapsed/shortcut)
   + инлайновые картинки. AST: новый `ImageInline` record; reference резолвится в существующий LinkRun.
-  Рендереры: WPF — InlineUIContainer/Image; Avalonia — Image во фрагменте (ограничение v1 сохраняется).
+  Рендереры: WPF — InlineUIContainer/Image; Avalonia — Image во фрагменте/InlineUIContainer.
   Проверка: parser-тесты (кейсы CommonMark reference links) + структурные тесты рендереров обоих пакетов.
-  Релиз фазы: markdown/v0.2.0 + avaloniamarkdown/v0.2.0 + wpfmarkdown/v0.2.0 (скоординированно).
+  **Бриф готов: `.agent/plans/markdown-x1-task.md`** (запуск пользователем).
+  Релиз фазы: **markdown/v0.3.0 + avaloniamarkdown/v0.2.0** (скорректировано: 0.2.0 занят WPF-слиянием).
 - **X2 (полировка GFM)**: bare-URL автолинки (http/www без <>), entity-refs (&amp; и др.), табы в
   code-блоках, GFM-краевые случаи (таблицы/экранирование). Внедрить spec-harness: подмножество
   официального CommonMark spec.json по реализованным фичам + GFM-кейсы; метрика — pass rate.
@@ -43,5 +44,6 @@ fenced+indented код, GFM-таблицы, блочные картинки, р�
 - Версии: MinVer-теги по префиксам; скоординированный релиз трёх пакетов после фазы.
 
 ## Статус
-- Roadmap: согласован принцип (инкрементально к максимуму). X1–X4: pending, старт после task3-релиза.
-- Next: после релиза обоих пакетов — архитектор готовит бриф X1.
+- Roadmap: утверждён принцип (инкрементально к максимуму). **X1: бриф готов, ожидает запуска
+  пользователем** (релизы Avalonia 0.1.0 + Ti-Soft.Markdown 0.2.0 завершены). X2–X4: pending.
+- Next: запуск X1 → приёмка → скоординированный релиз markdown/v0.3.0 + avaloniamarkdown/v0.2.0.
