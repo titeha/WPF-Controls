@@ -12,12 +12,12 @@
 | 2 | WPF.Markdown → **в пакете Ti-Soft.Markdown 0.2.0** (multi-target) | задание 6: отчёт `.agent/report/markdown-wpf-merge-task6-report.md`, коммит a40a483 | **ПРИНЯТО + ОПУБЛИКОВАНО** (279/279, pack 3 TFM, тема-фикс LogicalName; R3 закрыт) |
 | 3 | Релиз: **R2 Avalonia 0.1.0 + R3 Ti-Soft.Markdown 0.2.0 — ОПУБЛИКОВАНЫ, листинги подтверждены** | отчёты `.agent/report/avalonia-markdown-r2-report.md`, `markdown-0.2.0-r3-report.md` | **ЗАКРЫТО** (теги/Release/индексы NuGet проверены) |
 | 2b | WinUI3/MAUI: исследование + порты пробелов | `.agent/plans/winui3-maui-port.md` | исследование done; WinUI3: Markdown/MaskedEdit/DataGridEx — пробелы; MAUI: только DataGridEx; фазы U1–U3/M1 pending (после релизов) |
-| 4 | Расширение парсера X1→X4 (инкрементально к CommonMark+GFM) | roadmap `.agent/plans/markdown-parser-extension.md`; **бриф X1: `.agent/plans/markdown-x1-task.md`** | **X1 готов к запуску**; релиз фазы markdown/v0.3.0 + avaloniamarkdown/v0.2.0 |
+| 4 | Расширение парсера X1→X4 | roadmap `.agent/plans/markdown-parser-extension.md`; бриф X1 `.agent/plans/markdown-x1-task.md`; отчёт `.agent/report/markdown-parser-x1-report.md` | **X1 ПРИНЯТ** (reference-ссылки + ImageInline, 176 markdown-тестов; работа не закоммичена → шаг 0 релиза); **релизный бриф готов: `.agent/plans/markdown-x1-release-task.md`** (markdown/v0.3.0 + avaloniamarkdown/v0.2.0) |
 | 5 | WinForms: исследование + план создания | `.agent/plans/markdown-platforms.md` | **ОТЛОЖЕНО** решением пользователя (есть AntdUI); план (б) на полке |
 | 6 | Android: исследование | `.agent/plans/markdown-platforms.md` | **закрыт**: Markwon; решением пользователя «пока не лезем» |
 | 7 | WSL-проверка Avalonia (опционально до пуша) | `.agent/plans/avalonia-markdown-task4-wsl.md` | опционально; CI проверит на пуш |
 | 8 | UpDown 0.2.0 (находки потребителя LLMScanHelper: StringFormat, дефолт Maximum, доки) | находки `.agent/plans/updown-0.2.0-findings.md`; бриф `.agent/plans/updown-0.2.0-task.md` | **ПРИНЯТО + ОПУБЛИКОВАНО** (супервизор LIVE 2027-01-01: индекс ti-soft.updown [0.1.0, 0.2.0]; GitHub Release updown/v0.2.0 — nupkg/snupkg/bom.json); запуск пользователем; после приёмки → батч C2 в LLMScanHelper |
-| 9 | C2 (LLMScanHelper): миграция `mah:NumericUpDown` → `Ti-Soft.UpDown` 0.2.0 (39 контролов) | бриф `.agent/plans/c2-updown-migration-task.md`; каноничный план `.agent/plans/ti-soft-controls-migration.md` (секц. C2) | **бриф готов; миграция выполнена** (commit 1590c92, branch `feat/updown-migration-c2`, отчёт `.agent/report/updown-c2-report.md`); приёмка — по отчёту LLMScanHelper |
+| 9 | C2 (LLMScanHelper): миграция `mah:NumericUpDown` → `Ti-Soft.UpDown` 0.2.0 (39 контролов) | бриф `.agent/plans/c2-updown-migration-task.md`; отчёт LLMScanHelper `.agent/report/updown-c2-report.md` | **ПРИНЯТО** (1590c92 проверен: 39 ud:UpDown, 0 mah:NumericUpDown, пакет 0.2.0, гард NCpuMoe>0 + тест, 998 тестов, build 0/0); smoke GUI — вручную у пользователя; ветка не пушена (решение пользователя) |
 
 ## Приёмка WPF (task5, 2026-12-31, read-only инспекция)
 - Принято: csproj (net8.0-windows/UseWPF, shared-source embed, ноль runtime-зависимостей, MinVer
@@ -74,11 +74,11 @@
   GitHub API rate-limit (мониторинг через API/cache-buster).
 
 ## Next
-1. Пользователь запускает **X1** (`.agent/plans/markdown-x1-task.md`): reference-ссылки + инлайн-картинки
-   (парсер + оба рендерера + тесты), ветка feature/markdown-x1 → отчёт `.agent/report/markdown-x1-report.md`
-   → приёмка архитектором.
-2. После приёмки X1: скоординированный релиз markdown/v0.3.0 + avaloniamarkdown/v0.2.0 (теги по одному,
-   политики существующие; релизный бриф подготовит архитектор).
+1. Пользователь запускает **релиз X1** (`.agent/plans/markdown-x1-release-task.md`): шаг 0 — коммит X1 +
+   полный sln build/test (ожидается **300**) + pack; затем ff-merge main, теги markdown/v0.3.0 и
+   avaloniamarkdown/v0.2.0 ПО ОДИНОКЕ, мониторинг обоих workflow/листингов/Release.
+2. C2: smoke GUI вручную у пользователя; пуш ветки feat/updown-migration-c2 — решение пользователя;
+   C1/C3 (Markdown-миграция LLMScanHelper) — следующие батчи по их плану (решение пользователя).
 3. Далее по утверждённому порядку: X2 → WinUI3 U1 → U2 → gates U3/M1.
 
 ## Приёмка R2 (2026-12-31) — ПРИНЯТО, публикация завершена
@@ -124,7 +124,29 @@
   опубликованы и доступны. Workflow-статусы через API не взяты (rate-limit), листинг+Release —
   достаточные доказательства полного прогона.
 
-## Текущий этап: X1 (расширение парсера)
+## Приёмка X1 + C2 (2027-01-01, супервизор, read-only)
+**X1 — ПРИНЯТО с записями:**
+- Фичи реализованы: reference-ссылки (full/collapsed/shortcut, двухходный разбор, нормализация меток,
+  unresolved → литерал) + ImageInline (аддитивный AST); рендереры WPF (InlineUIContainer/Image) и
+  Avalonia (Image+alt, фрагмент-стек). Новые тесты: 9 parser (MarkdownParserReferenceTests.cs) + 2 WPF + 2 Avalonia.
+- **Изменение контракта (обоснованное)**: Parse_ImageAfterText_StaysInParagraph — старый тест фиксировал
+  ограничение («парсер не знает про !»), X1 реализует инлайн-картинки по CommonMark → ожидание заменено
+  на ImageInline (assert'ы сильнее: Url/AltText/Title). DepthTests — адаптация к internal-сигнатуре
+  ParseInternal (+references), существующие assert'ы не тронуты. Удалённых тестов НЕТ (проверено diff).
+- **Неточность отчёта**: заявлено «12 новых parser-тестов», фактически 9 [Fact] (128 = 119+9 ✓).
+- Отклонения (записать для X3): двухходный парсинг (первый проход отбрасывается — перф-цена);
+  определения собираются и из вложенных блоков (шире CommonMark — там только top-level).
+- **Незавершено исполнителем**: работа X1 НЕ закоммичена (бриф требовал); полный sln-тест не прогнан
+  (только markdown-подмножество 176). → шаг 0 релизного брифа: коммит + полный sln (ожидается 300).
+- Runbook восстановления выполнен: stash pop, 5 файлов восстановлены, планы закоммичены (0e430c6).
+- CJK-скан изменённых файлов: чисто.
+**C2 — ПРИНЯТО:** 1590c92 на feat/updown-migration-c2 (LLMScanHelper): 39 ud:UpDown (37+2),
+0 mah:NumericUpDown, Interval→Increment, Maximum="1000000"×2, Minimum="2" литерал, StringFormat сохранён,
+PackageReference 0.2.0, гард NCpuMoe>0 + тест NCpuMoe_Zero_EmitsNothing; build 0/0, 998 тестов (997+1);
+MahApps сохранён, C1/C3 не тронуты, NuGet.config не создавался. Smoke GUI не выполнялся (headless-среда) —
+вручную у пользователя. Ветка не пушена — решение пользователя.
+
+## Текущий этап: релиз X1 (markdown/v0.3.0 + avaloniamarkdown/v0.2.0)
 - **Уточнение пользователя (2026-12-31)**: «Новый WPF публикуем обязательно. Просто под старым именем» —
   WPF-контрол входит в Ti-Soft.Markdown 0.2.0 (multi-target net10.0/net8.0/net8.0-windows; парсер
   совместим с 0.1.0; политика NuGet существующая, workflow publish-markdown.yml сохраняется).
