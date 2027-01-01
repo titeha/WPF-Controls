@@ -9,9 +9,9 @@
 | # | Поток | Артефакт | Статус |
 |---|---|---|---|
 | 1 | Avalonia.Markdown 0.1.0 (контрол+парсер) | `.agent/plans/avalonia-markdown.md`, отчёт task2 | **принято** (ed30e78, 259 тестов) |
-| 2 | WPF.Markdown 0.1.0 (контрол, порт рендерера LLMScanHelper) | task5/task5b; отчёты в `.agent/report/` | **ПРИНЯТО** (ea2dbb9: OnApplyTemplate+fallback, H4–H6, тест картинки, README; 279 тестов sln, 0 runtime-зависимостей) |
-| 2b | WinUI3/MAUI: исследование + порты пробелов | `.agent/plans/winui3-maui-port.md` | исследование done; WinUI3: Markdown/MaskedEdit/DataGridEx — пробелы; MAUI: только DataGridEx; фазы U1–U3/M1 pending (после релиза) |
-| 3 | Релиз ОБЕИХ пакетов (пуш/merge → 2 политики NuGet → теги по одному) | `.agent/plans/avalonia-markdown-task3.md` (ред. 2) | после приёмки потока 2 |
+| 2 | WPF.Markdown → **в пакете Ti-Soft.Markdown 0.2.0** (multi-target) | задание 6: отчёт `.agent/report/markdown-wpf-merge-task6-report.md`, коммит a40a483 | **ПРИНЯТО** (279/279, pack 3 TFM, тема-фикс LogicalName); следующий запуск — **task3 R3** |
+| 3 | Релиз: **R2 = Avalonia.Markdown 0.1.0 — ОПУБЛИКОВАН** (тег/Release проверены; листинг NuGet ожидается); R3 = Ti-Soft.Markdown 0.2.0 (после приёмки задания 6) | `.agent/plans/avalonia-markdown-task3.md` (ред. 4); отчёт `.agent/report/avalonia-markdown-r2-report.md` | R2 принят; **следующий запуск — задание 6** |
+| 2b | WinUI3/MAUI: исследование + порты пробелов | `.agent/plans/winui3-maui-port.md` | исследование done; WinUI3: Markdown/MaskedEdit/DataGridEx — пробелы; MAUI: только DataGridEx; фазы U1–U3/M1 pending (после релизов) |
 | 4 | Расширение парсера X1→X4 (инкрементально к CommonMark+GFM) | `.agent/plans/markdown-parser-extension.md` | roadmap готов; старт после релиза |
 | 5 | WinForms: исследование + план создания | `.agent/plans/markdown-platforms.md` | **ОТЛОЖЕНО** решением пользователя (есть AntdUI); план (б) на полке |
 | 6 | Android: исследование | `.agent/plans/markdown-platforms.md` | **закрыт**: Markwon; решением пользователя «пока не лезем» |
@@ -72,11 +72,49 @@
   GitHub API rate-limit (мониторинг через API/cache-buster).
 
 ## Next
-1. Пользователь запускает исполнителя: **task5c** (README-фиксы, быстро) → затем **task3 R1**
-   (пуш/merge) + ДВЕ политики NuGet → подтверждение → **task3 R2** (теги по одному, мониторинг).
-2. После релиза: парсер X1 → WinUI3 U1 → U2 → gates U3/M1 (утверждено пользователем).
+1. Пользователь запускает **task3 R3** (`.agent/plans/avalonia-markdown-task3.md`): коммит планов →
+   ff-merge feature/markdown-wpf-merge в main → пуш → тег markdown/v0.2.0 по одному → мониторинг
+   «Publish Markdown (NuGet)» (windows) → листинг (существующий ID) → Release.
+2. Перепроверка листинга Avalonia 0.1.0 (часы/сутки).
+3. После обоих релизов: парсер X1 → WinUI3 U1 → U2 → gates U3/M1 (утверждено).
 
-## Текущий этап: релиз WPF + Avalonia
-- Код обоих пакетов готов и принят (ed30e78 + cad2c4d + ea2dbb9 на feature/avalonia-markdown;
-  279 тестов sln; build 0/0; pack проверен). Ожидается запуск исполнителя пользователем: task3 R1.
-- Незакоммиченные планы (ecosystem/platforms/winui3-maui-port) — закоммитить в R1 шаг 1.
+## Приёмка R2 (2026-12-31) — ПРИНЯТО, публикация завершена
+- Тег avaloniamarkdown/v0.1.0: аннотированный, на 045a237 — проверено локально И на remote
+  (ls-remote: tag-object a8c18da → 045a237). Пуш по одиноке в оба remote ✓.
+- Workflow «Publish Avalonia.Markdown (NuGet)» run 52927622442: completed/success (отчёт исполнителя;
+  Release-ассеты косвенно подтверждают полный прогон).
+- GitHub Release — проверено супервизором LIVE (expanded_assets): nupkg 41.9KB + snupkg 16.2KB +
+  bom.json 7.2KB, published 2026-12-31T08:00:35Z ✓.
+- **Листинг NuGet: ожидается** (новый ID, фоновая валидация — часы; урок release-prep). Из сессии
+  индекс недоступен (fetch failed/CDN timeout). НЕ сбой. Перепроверить через несколько часов:
+  api.nuget.org/v3-flatcontainer/ti-soft.avalonia.markdown/index.json → 0.1.0; если через ~24ч пусто
+  при зелёном workflow — пользователь смотрит Account → Packages на nuget.org.
+
+## Приёмка задания 6 (2026-12-31) — ПРИНЯТО
+- a40a483 на feature/markdown-wpf-merge (от 045a237): git mv 4 файлов в src/Markdown.Core/Wpf/
+  (содержимое без изменений), csproj multi-target net10.0;net8.0;net8.0-windows + условный UseWPF +
+  условные Compile/Page, PackageId Ti-Soft.Markdown и префикс markdown/v сохранены; src/Wpf.Markdown
+  и publish-wpf-markdown.yml удалены; sln 22/22 пар; тесты/тестер перенаправлены; publish-markdown.yml
+  windows-latest + оба тест-проекта; README слиты, «курсивый» исправлен (0 «курив»); namespace
+  TiSoft.Wpf.Controls сохранён; парсер и другие пакеты не тронуты; CJK-скан чистый.
+- **Ключевой фикс исполнителя (проверенная регрессия)**: WPF резолвит default style по ИМЕНИ
+  manifest-ресурса — перенос Generic.xaml в Wpf/Themes/ дал ресурс wpf/themes/generic.baml и сломал
+  применение темы (Template==null, тест падал 3/3). Фикс: явный LogicalName=themes/generic.baml на
+  Page; подтверждено standalone-репро. **Факт в базу знаний для будущих WPF-портов.**
+- Проверки исполнителя: build Release 0 ошибок; test sln **279/279** (119+20+60+22+13+24+21);
+  pack Ti-Soft.Markdown.0.1.1-alpha.0.7: lib net10.0/net8.0/net8.0-windows7.0, тема только в windows,
+  README внутри, зависимостей нет. После тега markdown/v0.2.0 версия станет 0.2.0.
+- Инцидент (без последствий): при диагностике исполнитель временно обнулил файл брифа task6
+  (нетракированный), восстановил и закоммитил; содержимое проверено.
+- Листинг Avalonia 0.1.0: из сессии по-прежнему недоступен (fetch failed) — перепроверить позже
+  (часы/сутки; Account → Packages у пользователя).
+
+## Текущий этап: R3 (публикация Ti-Soft.Markdown 0.2.0)
+- **Уточнение пользователя (2026-12-31)**: «Новый WPF публикуем обязательно. Просто под старым именем» —
+  WPF-контрол входит в Ti-Soft.Markdown 0.2.0 (multi-target net10.0/net8.0/net8.0-windows; парсер
+  совместим с 0.1.0; политика NuGet существующая, workflow publish-markdown.yml сохраняется).
+  Отдельный Ti-Soft.Wpf.Markdown упраздняется (задание 6).
+- 5c принято (045a237); R1 принят (main == origin/main == 045a237). Политика Avalonia создана.
+- **Последовательность**: R2 (Avalonia 0.1.0, готов сейчас) → задание 6 (реструктуризация, ветка
+  feature/markdown-wpf-merge) → приёмка → R3 (merge + markdown/v0.2.0). Один писатель в репо —
+  исполнителей запускать последовательно.
